@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MyZman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, devotional, a daily companion — quiet type, lots of air.
+   IDEA: the sky outside your window; the whole app is tinted by where the sun is right now.
+   PICTURE: the sun's arc across the day, with each zman pinned on it and the sun moving live.
+   COLOUR and TYPE: sky gradient by phase (night indigo, dawn rose, morning peach, day blue, golden, sunset amber); Heebo for Hebrew, DM Sans for numerals.
+   LAYOUT: one phone column — date, next zman + arc, Shabbos, list (Hebrew right, time left), bottom tab pill. */
+@property --s1{syntax:'<color>';inherits:true;initial-value:#c48b69}
+@property --s2{syntax:'<color>';inherits:true;initial-value:#e3ae7c}
+@property --s3{syntax:'<color>';inherits:true;initial-value:#ede5dc}
+:root{--s1:#c48b69;--s2:#e3ae7c;--s3:#ede5dc;--ink:#15110d;--mut:rgba(21,17,13,.5);--card:rgba(255,255,255,.42);--card2:rgba(255,255,255,.62);--line:rgba(21,17,13,.1);--acc:#b4531f;--accbg:rgba(180,83,31,.13);--btn:rgba(255,250,246,.88);
+transition:--s1 2.5s,--s2 2.5s,--s3 2.5s}
+:root.dark{--ink:#f4efe8;--mut:rgba(244,239,232,.58);--card:rgba(255,255,255,.08);--card2:rgba(255,255,255,.14);--line:rgba(255,255,255,.12);--acc:#f3a46b;--accbg:rgba(243,164,107,.16);--btn:rgba(255,255,255,.13)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--s3)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip;
+background:linear-gradient(180deg,var(--s1) 0,var(--s2) 340px,var(--s3) 820px) fixed;background-color:var(--s3)}
+.he{font-family:"Heebo","DM Sans",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px calc(120px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;max-width:560px;margin:0 auto}
+.bar.solid{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.bar h2{margin:0;font-size:19px;font-weight:700;opacity:0;transition:opacity .25s}.bar.solid h2{opacity:1}
+.cb{width:48px;height:48px;border-radius:50%;background:var(--btn);display:grid;place-items:center;box-shadow:0 4px 18px rgba(60,30,10,.12)}
+.cb svg{width:24px;height:24px}
+h1{font-size:44px;line-height:1.05;margin:6px 0 18px;letter-spacing:-.02em}
+.card{background:var(--card);border-radius:28px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.date{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 8px;background:var(--card2);color:var(--acc)}
+.date .ar{height:44px;display:grid;place-items:center;font-size:24px}
+.date .mid{text-align:center;cursor:pointer}
+.date b{display:block;font-size:18px;font-weight:600}.date small{font-size:13px;opacity:.75}
+#dpick{position:absolute;opacity:0;pointer-events:none;width:1px}
+.hero{margin-top:22px;padding:20px 22px 16px}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lbl{font-size:14px;color:var(--mut);font-weight:500}
+.cd{color:var(--acc);font-weight:700;font-size:15px}
+.hero .big{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
+.hero .big .he{font-size:34px;font-weight:800;line-height:1.1}
+.hero .big time{font-size:clamp(40px,12vw,54px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;height:190px;margin-top:8px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.halo{animation:pulse 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.halo{animation:none}:root{transition:none}}
+.shab{margin-top:22px;padding:18px 22px}
+.shab .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.shab .t .he{font-size:25px;font-weight:800}.shab .t small{color:var(--mut);font-size:14px;white-space:nowrap}
+.srow{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+.srow .he{font-size:21px;font-weight:700}.srow time{font-size:25px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+h3{font-size:19px;color:var(--mut);margin:30px 6px 12px;font-weight:700;text-align:right}
+.list{overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto auto 44px;align-items:center;gap:10px;min-height:68px;padding:0 22px 0 8px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;inset-inline:22px 8px;border-top:1px solid var(--line)}
+.row .nm{font-size:21px;font-weight:500;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.row .nm small{font-family:"DM Sans",sans-serif;font-size:13px;color:var(--mut);font-weight:400}
+.row time{font-size:23px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .nx{font-size:14px;font-weight:700;color:var(--acc)}
+.row.past{opacity:.5}
+.row.next{background:var(--accbg)}.row.next .nm{font-weight:800}.row.next time{font-weight:700}
+.bell{width:44px;height:44px;display:grid;place-items:center;color:var(--mut)}.bell svg{width:21px;height:21px}
+.bell.on{color:var(--acc)}.bell.on path{fill:currentColor}
+.week{margin-top:6px;padding:6px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:12px 10px;text-align:center;white-space:nowrap;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:14px;color:var(--mut);font-weight:700}
+td:first-child,th:first-child{text-align:right;padding-right:20px}
+td:first-child b{display:block;font-size:16px}td:first-child small{color:var(--mut);font-size:13px}
+tr.today td{color:var(--acc);font-weight:700}
+.dir{padding:22px;margin-top:6px;text-align:center}
+.dir .fig{height:280px}
+.brg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;text-align:right}
+.brg div{background:var(--card2);border-radius:20px;padding:14px 16px}
+.brg b{font-size:30px;display:block;font-variant-numeric:tabular-nums}
+.brg small{color:var(--mut);font-size:13px;display:block;line-height:1.35}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:26px 10px 0;line-height:1.5}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:34px;background:rgba(250,248,245,.9);color:#15110d;box-shadow:0 10px 30px rgba(40,20,5,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:6}
+.tabs button{display:grid;justify-items:center;gap:2px;padding:9px 0 7px;border-radius:28px;font-size:13px;font-weight:600}
+.tabs svg{width:28px;height:28px}
+.tabs button[aria-selected=true]{background:rgba(21,17,13,.08);color:#a24a18}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(10,6,3,.35);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.panel{background:#f6f1eb;color:#15110d;width:min(560px,100%);border-radius:28px 28px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.panel h4{margin:0 0 14px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
+.panel label{display:block;font-size:14px;font-weight:600;color:#6b5f55;margin:16px 0 6px}
+.panel select,.panel input{width:100%;font:16px "DM Sans",sans-serif;padding:12px 14px;border-radius:14px;border:1px solid #ddd2c6;background:#fff;color:#15110d;min-height:48px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:500}
+.sw input{width:24px;height:24px;min-height:0;accent-color:#b4531f}
+.done{background:#15110d;color:#fff;border-radius:16px;min-height:50px;width:100%;margin-top:22px;font-weight:700}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-140%);transition:transform .4s;z-index:10;background:#15110d;color:#fff;padding:14px 20px;border-radius:20px;font-weight:600;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <button class="cb" id="nowBtn" aria-label="Go to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10" opacity=".45"/><path id="hand" d="M12 12 L12 5" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button>
+  <h2 id="barTitle">Zmanim</h2>
+  <button class="cb" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main class="wrap">
+  <h1 id="title">Zmanim</h1>
+  <div class="card date" id="dateCard">
+    <button class="ar" id="prev" aria-label="Previous day">&#8249;</button>
+    <div class="mid" id="dateMid" role="button" tabindex="0" aria-label="Pick a date"><b id="dLine"></b><small id="dSub"></small></div>
+    <button class="ar" id="next" aria-label="Next day">&#8250;</button>
+    <input type="date" id="dpick" aria-hidden="true" tabindex="-1">
+  </div>
+
+  <section id="vZ">
+    <div class="card hero">
+      <div class="hrow"><span class="lbl" id="hLbl">Next zman</span><span class="cd" id="hCd"></span></div>
+      <div class="big" dir="rtl"><span class="he" id="hName"></span><time id="hTime"></time></div>
+      <div class="fig" id="arcFig"><svg id="arc"></svg></div>
+      <div class="axis"><span id="axL"></span><span id="axM"></span><span id="axR"></span></div>
+    </div>
+    <div class="card shab" id="shab"></div>
+    <h3 class="he">בוקר</h3>
+    <div class="card list" id="am"></div>
+    <h3 class="he">אחר הצהריים וערב</h3>
+    <div class="card list" id="pm"></div>
+  </section>
+
+  <section id="vW" hidden>
+    <h3 class="he">השבוע</h3>
+    <div class="card week"><table dir="rtl" id="wk"></table></div>
+  </section>
+
+  <section id="vD" hidden>
+    <h3 class="he">כיוון התפילה לירושלים</h3>
+    <div class="card dir">
+      <div class="fig"><svg id="cmp"></svg></div>
+      <div class="brg" dir="rtl" id="brg"></div>
+    </div>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-v="vZ"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M11.2 7v6h5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Zmanim</button>
+  <button role="tab" aria-selected="false" data-v="vW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke-linecap="round"/><path d="M7 13h2M11 13h2M15 13h2M7 16.5h2M11 16.5h2" stroke-linecap="round"/></svg>Week</button>
+  <button role="tab" aria-selected="false" data-v="vD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor" stroke-linejoin="round"/></svg>Direction</button>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="panel">
+    <h4 id="sTitle">Settings <button id="xBtn" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
+    <label for="loc">Location</label>
+    <select id="loc"></select>
+    <div id="custom" hidden>
+      <div class="two"><div><label for="lat">Latitude</label><input id="lat" inputmode="decimal"></div><div><label for="lon">Longitude</label><input id="lon" inputmode="decimal"></div></div>
+      <label for="tzi">Time zone</label><select id="tzi"></select>
+    </div>
+    <label for="cand">Candle lighting before sunset</label>
+    <select id="cand"><option value="">Location default</option><option>15</option><option>18</option><option>20</option><option>22</option><option>24</option><option>30</option><option>40</option></select>
+    <label>Display</label>
+    <div class="sw"><span>Show seconds</span><input type="checkbox" id="secs"></div>
+    <div class="sw"><span>24-hour clock</span><input type="checkbox" id="h24"></div>
+    <div class="sw"><span>Follow the sky colour</span><input type="checkbox" id="sky" checked></div>
+    <button class="done" id="doneBtn">Done</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5.4.0/dist/bundle.min.js"></script>
+<script>
+{
+const R=Math.PI/180,$=id=>document.getElementById(id);
+const LOCS=[
+ ["Brooklyn, NY",40.6782,-73.9442,"America/New_York",18],["Williamsburg, NY",40.7081,-73.9571,"America/New_York",18],["Boro Park, NY",40.6339,-73.9967,"America/New_York",18],
+ ["Crown Heights, NY",40.6694,-73.9422,"America/New_York",18],["Monsey, NY",41.1112,-74.0685,"America/New_York",18],["Kiryas Joel, NY",41.3420,-74.1676,"America/New_York",18],
+ ["Lakewood, NJ",40.0821,-74.2097,"America/New_York",18],["Five Towns, NY",40.6343,-73.7290,"America/New_York",18],["Montreal",45.5017,-73.5673,"America/Toronto",18],
+ ["Los Angeles",34.0736,-118.4004,"America/Los_Angeles",18],["Miami Beach",25.7907,-80.1300,"America/New_York",18],["London (Stamford Hill)",51.5700,-0.0727,"Europe/London",18],
+ ["Manchester",53.5131,-2.2474,"Europe/London",18],["Antwerp",51.2194,4.4025,"Europe/Brussels",18],["Jerusalem",31.7781,35.2354,"Asia/Jerusalem",40],
+ ["Bnei Brak",32.0807,34.8338,"Asia/Jerusalem",30],["Beit Shemesh",31.7470,34.9881,"Asia/Jerusalem",30]];
+const ZONES=["America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Toronto","Europe/London","Europe/Brussels","Europe/Paris","Asia/Jerusalem","Australia/Melbourne","America/Sao_Paulo","Africa/Johannesburg"];
+const HDAY=["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת קודש"],EDAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Shabbos"];
+let S={loc:0,lat:"",lon:"",tz:"America/New_York",cand:"",secs:false,h24:false,sky:true,bells:["candles","tzeis"]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("myzman")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("myzman",JSON.stringify(S))}catch(e){}};
+
+/* ---- sun math (NOAA), checked against MyZmanim Brooklyn ---- */
+function jd0(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sun(t){const L0=(280.46646+t*(36000.76983+0.0003032*t))%360,M=357.52911+t*(35999.05029-0.0001537*t),e=0.016708634-t*(0.000042037+1.267e-7*t),
+C=Math.sin(M*R)*(1.914602-t*(0.004817+0.000014*t))+Math.sin(2*M*R)*(0.019993-0.000101*t)+Math.sin(3*M*R)*0.000289,om=125.04-1934.136*t,lam=L0+C-0.00569-0.00478*Math.sin(om*R),
+eps=23+(26+(21.448-t*(46.815+t*(0.00059-t*0.001813)))/60)/60+0.00256*Math.cos(om*R),dec=Math.asin(Math.sin(eps*R)*Math.sin(lam*R)),y=Math.tan(eps*R/2)**2,
+eq=4/R*(y*Math.sin(2*L0*R)-2*e*Math.sin(M*R)+4*e*y*Math.sin(M*R)*Math.cos(2*L0*R)-0.5*y*y*Math.sin(4*L0*R)-1.25*e*e*Math.sin(2*M*R));return{dec,eq}}
+// local-midnight-agnostic: solve around solar noon of civil date (UTC date ≈ local date near noon)
+function ev(D,L,zen,rise){const J=jd0(D.y,D.m,D.d);let t=720-4*L.lon;for(let i=0;i<3;i++){const s=sun((J+t/1440-2451545)/36525);
+const c=Math.cos(zen*R)/(Math.cos(L.lat*R)*Math.cos(s.dec))-Math.tan(L.lat*R)*Math.tan(s.dec);if(c>1||c<-1)return NaN;const H=Math.acos(c)/R;t=720-4*(L.lon+(rise?H:-H))-s.eq}return Date.UTC(D.y,D.m-1,D.d)+t*6e4}
+function noon(D,L){const J=jd0(D.y,D.m,D.d);let t=720-4*L.lon;for(let i=0;i<2;i++)t=720-4*L.lon-sun((J+t/1440-2451545)/36525).eq;return Date.UTC(D.y,D.m-1,D.d)+t*6e4}
+
+const loc=()=>{if(S.loc==="c"){const lat=parseFloat(S.lat),lon=parseFloat(S.lon);return{name:"Custom",lat:isNaN(lat)?40.6782:lat,lon:isNaN(lon)?-73.9442:lon,tz:S.tz,cand:18,il:S.tz==="Asia/Jerusalem"}}
+ const l=LOCS[S.loc]||LOCS[0];return{name:l[0],lat:l[1],lon:l[2],tz:l[3],cand:l[4],il:l[3]==="Asia/Jerusalem"}};
+const addD=(D,n)=>{const t=new Date(Date.UTC(D.y,D.m-1,D.d+n));return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}};
+const dow=D=>new Date(Date.UTC(D.y,D.m-1,D.d)).getUTCDay();
+const same=(a,b)=>a.y===b.y&&a.m===b.m&&a.d===b.d;
+function todayIn(tz){const p={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date()))p[x.type]=+x.value;return{y:p.year,m:p.month,d:p.day}}
+
+function zmanim(D,L){
+ const sr=ev(D,L,90.833,1),ss=ev(D,L,90.833,0),al=ev(D,L,106.1,1),t16=ev(D,L,106.1,0),sh=(ss-sr)/12,mg=(t16-al)/12,ch=noon(D,L),w=dow(D),cm=+(S.cand||L.cand);
+ const z=[
+  ["alos","עלות השחר","16.1°",al,1,"am"],["mishey","משיכיר","10.2°",ev(D,L,100.2,1),1,"am"],["netz","הנץ החמה","",sr,1,"am"],
+  ["shmaM","סוף זמן ק״ש","מג״א",al+3*mg,-1,"am"],["shmaG","סוף זמן ק״ש","גר״א",sr+3*sh,-1,"am"],
+  ["tfilaM","סוף זמן תפילה","מג״א",al+4*mg,-1,"am"],["tfilaG","סוף זמן תפילה","גר״א",sr+4*sh,-1,"am"],
+  ["chatzos","חצות היום","",ch,0,"pm"],["mg","מנחה גדולה","לחומרא",Math.max(ch+18e5,sr+6.5*sh),1,"pm"],["mk","מנחה קטנה","",sr+9.5*sh,1,"pm"],
+  ["plag","פלג המנחה","גר״א",sr+10.75*sh,1,"pm"]];
+ if(w===5)z.push(["candles","הדלקת נרות",cm+" min",ss-cm*6e4,-1,"pm"]);
+ z.push(["shkia","שקיעה","",ss,-1,"pm"],["tzeis",w===6?"מוצאי שבת":"צאת הכוכבים","8.5°",ev(D,L,98.5,0),1,"pm"],["rt","צאת הכוכבים ר״ת","72 min",ss+72*6e4,1,"pm"]);
+ return z.map(a=>({id:a[0],he:a[1],note:a[2],t:a[3],r:a[4],sec:a[5]}));
+}
+function fmt(ms,r,L){if(isNaN(ms))return"—";let t=ms;if(!S.secs)t=r<0?Math.floor(ms/6e4)*6e4:r>0?Math.ceil(ms/6e4)*6e4:Math.round(ms/6e4)*6e4;
+ const o={timeZone:L.tz,hour:"numeric",minute:"2-digit",hour12:!S.h24};if(S.secs)o.second="2-digit";
+ return new Intl.DateTimeFormat("en-US",o).format(new Date(t)).replace(/\s?[AP]M/,"")}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* Hebrew date + parsha (hebcal if it loaded, Intl otherwise) */
+const HC=window.hebcal;
+function hdate(D){if(HC)try{return new HC.HDate(new Date(D.y,D.m-1,D.d)).renderGematriya(true)}catch(e){}
+ return new Intl.DateTimeFormat("he-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"}).format(new Date(D.y,D.m-1,D.d,12))}
+function parsha(D,L){if(!HC)return"שבת קודש";try{const hd=new HC.HDate(new Date(D.y,D.m-1,D.d)),r=new HC.Sedra(hd.getFullYear(),L.il).lookup(hd);
+ const n=r.parsha.map(p=>HC.Locale.gettext(p,"he-x-NoNikud")).join("-");return r.chag?"שבת "+n:"שבת פרשת "+n}catch(e){return"שבת קודש"}}
+
+/* ---- sky phases ---- */
+const SKY={night:["#151a36","#262a52","#33304f",1],dawn:["#3e3b6e","#a86f8c","#e7b8a0",0],morn:["#eea978","#f5cfa8","#f3ebe2",0],
+ day:["#6fa8d6","#b9d5ea","#eef0ee",0],gold:["#dc9a5c","#ecc08b","#efe6dc",0],sunset:["#c48b69","#e3ae7c","#ede5dc",0],dusk:["#4c4472","#8d6585","#2e2a48",1]};
+function phase(now,Z){const g=id=>(Z.find(z=>z.id===id)||{}).t;const al=g("alos"),sr=g("netz"),pl=g("plag"),ss=g("shkia"),tz=g("tzeis");
+ if(now<al||now>tz+15*6e4)return"night";if(now<sr)return"dawn";if(now<sr+2.5*36e5)return"morn";if(now<pl)return"day";if(now<ss-40*6e4)return"gold";if(now<ss+10*6e4)return"sunset";return"dusk"}
+function paint(p){const c=S.sky?SKY[p]:SKY.sunset,r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3]);
+ document.querySelector('meta[name=viewport]')}
+
+/* ---- state ---- */
+let L=loc(),sel=todayIn(L.tz),view="vZ",fired=new Set();
+function nextZ(now){const T=todayIn(L.tz);const all=[...zmanim(T,L),...zmanim(addD(T,1),L)].filter(z=>!isNaN(z.t));return all.find(z=>z.t>now)}
+
+function render(){
+ L=loc();const now=Date.now(),T=todayIn(L.tz),isT=same(sel,T),Z=zmanim(sel,L),TZ=isT?Z:zmanim(T,L),w=dow(sel);
+ paint(phase(now,TZ));
+ $("dLine").textContent=EDAY[w]+" · "+hdate(sel);
+ const g=new Date(Date.UTC(sel.y,sel.m-1,sel.d)).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
+ $("dSub").textContent=(isT?"Today":g)+" · "+L.name;
+ $("dpick").value=`${sel.y}-${String(sel.m).padStart(2,"0")}-${String(sel.d).padStart(2,"0")}`;
+ // hero: next zman (live, always from now)
+ const N=nextZ(now);
+ if(N){$("hName").textContent=N.he+(N.note&&/א/.test(N.note)?" "+N.note:"");$("hTime").textContent=fmt(N.t,N.r,L);
+  const mins=Math.ceil((N.t-now)/6e4);$("hCd").textContent=mins<60?"in "+mins+" min":"in "+Math.floor(mins/60)+" hr "+(mins%60?mins%60+" min":"")}
+ drawArc(Z,isT?now:null);
+ const z=id=>Z.find(x=>x.id===id);
+ $("axL").textContent=fmt(z("netz").t,1,L)+" הנץ";$("axM").textContent=fmt(z("chatzos").t,0,L)+" חצות";$("axR").textContent=fmt(z("shkia").t,-1,L)+" שקיעה";
+ // shabbos card: the Shabbos of this week
+ const fri=addD(sel,w===6?-1:5-w),sat=addD(fri,1),ZF=zmanim(fri,L),ZS=zmanim(sat,L),gz=(A,id)=>A.find(x=>x.id===id);
+ const sd=new Date(Date.UTC(sat.y,sat.m-1,sat.d)).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric"});
+ $("shab").innerHTML=`<div class="t" dir="rtl"><span class="he">${esc(parsha(sat,L))}</span><small dir="ltr">${sd}</small></div>`+
+  [["הדלקת נרות",gz(ZF,"candles")],["מוצאי שבת",gz(ZS,"tzeis")],["רבינו תם",gz(ZS,"rt")]].map(([h,x])=>`<div class="srow" dir="rtl"><span class="he">${h}</span><time>${fmt(x.t,x.r,L)}</time></div>`).join("");
+ // lists
+ const nid=isT&&N&&Z.includes(Z.find(x=>x.id===N.id&&x.t===N.t))?N.id:null;
+ const row=x=>{const past=isT&&x.t<=now,nx=x.id===nid,on=S.bells.includes(x.id);
+  return `<div class="row${past?" past":""}${nx?" next":""}" dir="rtl"><span class="nm he">${esc(x.he)}${x.note?`<small dir="ltr">${esc(x.note)}</small>`:""}</span>${nx?'<span class="nx">הבא</span>':"<span></span>"}<time>${fmt(x.t,x.r,L)}</time>
+  <button class="bell${on?" on":""}" data-b="${x.id}" aria-pressed="${on}" aria-label="Alert for ${esc(x.he)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" stroke-linecap="round"/></svg></button></div>`};
+ $("am").innerHTML=Z.filter(x=>x.sec==="am").map(row).join("");$("pm").innerHTML=Z.filter(x=>x.sec==="pm").map(row).join("");
+ if(view==="vW")renderWeek(T);if(view==="vD")drawCompass();
+ $("note").textContent=`${L.name} · ${L.lat.toFixed(3)}, ${L.lon.toFixed(3)} · sea level. Sunrise and sunset assume an open horizon. Don't rely on a zman to the last moment.`;
+ // clock icon hand follows the real hour
+ const hr=+new Intl.DateTimeFormat("en-US",{timeZone:L.tz,hour:"numeric",hour12:false}).format(new Date())%12,mi=new Date().getMinutes(),a=(hr+mi/60)*30*R;
+ $("hand").setAttribute("d",`M12 12 L${(12+6*Math.sin(a)).toFixed(2)} ${(12-6*Math.cos(a)).toFixed(2)}`);
+}
+
+function drawArc(Z,now){const s=$("arc"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const z=id=>Z.find(x=>x.id===id).t,sr=z("netz"),ss=z("shkia"),pad=12,base=H-22,top=14;
+ const X=t=>pad+(W-2*pad)*Math.min(1.06,Math.max(-.06,(t-sr)/(ss-sr))),Y=t=>{const p=(t-sr)/(ss-sr);return p<0||p>1?base+Math.min(20,Math.abs(p<0?p:p-1)*120):base-(base-top)*Math.sin(Math.PI*p)};
+ let d="";for(let i=0;i<=60;i++){const t=sr+(ss-sr)*i/60;d+=(i?"L":"M")+X(t).toFixed(1)+" "+Y(t).toFixed(1)}
+ const ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc");
+ const pts=["shmaG","tfilaG","chatzos","mg","plag","candles"].map(id=>Z.find(x=>x.id===id)).filter(Boolean)
+  .map(x=>`<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x.t).toFixed(1)}" r="7" fill="var(--s3)" stroke="${ink}" stroke-width="2.4"/>`).join("");
+ let sunEl="";if(now){const p=(now-sr)/(ss-sr);let cx,cy;if(p>=0&&p<=1){cx=X(now);cy=Y(now)}else{const dawn=p<0;cx=dawn?pad+4:W-pad-4;cy=base+16}
+  sunEl=(p<0||p>1?`<path d="M${cx} ${base} V${cy+18}" stroke="${acc}" stroke-dasharray="3 5" stroke-width="2.4" opacity=".6"/>`:"")+
+  `<circle class="halo" cx="${cx}" cy="${cy}" r="34" fill="${acc}" opacity=".26"/><circle cx="${cx}" cy="${cy}" r="14" fill="${acc}"/>`}
+ s.innerHTML=`<line x1="${pad}" x2="${W-pad}" y1="${base}" y2="${base}" stroke="${ink}" stroke-opacity=".18" stroke-width="1.5"/><path d="${d}" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/>${pts}${sunEl}`}
+
+function renderWeek(T){const cols=[["alos","עלות"],["netz","הנץ"],["shmaG","ק״ש גר״א"],["shkia","שקיעה"],["tzeis","צאת"]];
+ let h=`<thead><tr><th>יום</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`;
+ for(let i=0;i<7;i++){const D=addD(sel,i),Z=zmanim(D,L),hd=hdate(D).split(" ").slice(0,2).join(" ");
+  h+=`<tr class="${same(D,T)?"today":""}"><td><b class="he">${HDAY[dow(D)]}</b><small class="he">${esc(hd)}</small></td>${cols.map(c=>{const x=Z.find(z=>z.id===c[0]);return`<td>${fmt(x.t,x.r,L)}</td>`}).join("")}</tr>`}
+ $("wk").innerHTML=h+"</tbody>"}
+
+const JER=[31.7781,35.2354];
+function bearings(){const[l1,o1]=[L.lat,L.lon],[l2,o2]=JER,dl=(o2-o1)*R;
+ const gc=(Math.atan2(Math.sin(dl)*Math.cos(l2*R),Math.cos(l1*R)*Math.sin(l2*R)-Math.sin(l1*R)*Math.cos(l2*R)*Math.cos(dl))/R+360)%360;
+ const dp=Math.log(Math.tan(Math.PI/4+l2*R/2)/Math.tan(Math.PI/4+l1*R/2)),rl=(Math.atan2(dl,dp)/R+360)%360;return{gc,rl}}
+const card16=b=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(b/22.5)%16];
+function drawCompass(){const s=$("cmp"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const{gc,rl}=bearings(),cx=W/2,cy=H/2,r=Math.min(W,H)/2-26,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc");
+ let t="";for(let i=0;i<72;i++){const a=i*5*R,l=i%18===0?14:i%6===0?9:5;t+=`<line x1="${cx+Math.sin(a)*r}" y1="${cy-Math.cos(a)*r}" x2="${cx+Math.sin(a)*(r-l)}" y2="${cy-Math.cos(a)*(r-l)}" stroke="${ink}" stroke-opacity="${i%18===0?.8:.35}" stroke-width="${i%18===0?2.2:1.3}"/>`}
+ const lab=["N","E","S","W"].map((n,i)=>{const a=i*90*R;return`<text x="${cx+Math.sin(a)*(r+15)}" y="${cy-Math.cos(a)*(r+15)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${ink}">${n}</text>`}).join("");
+ const nd=(b,c,w,len)=>{const a=b*R;return`<line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(a)*len}" y2="${cy-Math.cos(a)*len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><circle cx="${cx+Math.sin(a)*len}" cy="${cy-Math.cos(a)*len}" r="${w+3}" fill="${c}"/>`};
+ s.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card2)"/>${t}${lab}${nd(rl,ink,3,r-30)}${nd(gc,acc,5,r-22)}<circle cx="${cx}" cy="${cy}" r="7" fill="${ink}"/>`;
+ $("brg").innerHTML=`<div><b style="color:var(--acc)">${Math.round(gc)}°</b><small class="he">קו מעגל גדול (הדרך הקצרה) · ${card16(gc)}</small><small>Great circle — HaRav Y. A. Zilber and others</small></div>
+ <div><b>${Math.round(rl)}°</b><small class="he">קו רומב (כיוון מצפן קבוע) · ${card16(rl)}</small><small>Rhumb line — HaRav Y. Belsky and others</small></div>`}
+
+/* ---- alerts while the page is open ---- */
+let actx=null;function chime(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();[0,.18].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i?1046:784;g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.9);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+1)})}catch(e){}}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),5000)}
+function checkAlerts(){const now=Date.now();for(const x of zmanim(todayIn(L.tz),L)){if(!S.bells.includes(x.id))continue;const k=x.id+x.t;
+ if(x.t<=now&&now-x.t<6e4&&!fired.has(k)){fired.add(k);toast(x.he+" · "+fmt(x.t,x.r,L));chime()}}}
+
+/* ---- events ---- */
+$("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
+$("nowBtn").onclick=()=>{sel=todayIn(L.tz);render();scrollTo({top:0,behavior:"smooth"})};
+const pick=()=>{const p=$("dpick");try{p.showPicker()}catch(e){p.focus();p.click()}};$("dateMid").onclick=pick;$("dateMid").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+$("dpick").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y){sel={y,m,d};render()}};
+document.addEventListener("keydown",e=>{if($("sheet").classList.contains("open")){if(e.key==="Escape")closeS();return}if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;const id=b.dataset.b,i=S.bells.indexOf(id);i<0?S.bells.push(id):S.bells.splice(i,1);save();
+ if(i<0){chime();toast("Alert set while MyZman is open")}render()});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+ ["vZ","vW","vD"].forEach(v=>$(v).hidden=v!==view);const t={vZ:"Zmanim",vW:"Week",vD:"Direction"}[view];$("title").textContent=t;$("barTitle").textContent=t;$("dateCard").hidden=view==="vD";render();scrollTo({top:0})});
+new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("title"));
+// settings
+$("loc").innerHTML=LOCS.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join("")+'<option value="c">Custom coordinates…</option>';
+$("tzi").innerHTML=ZONES.map(z=>`<option>${z}</option>`).join("");
+function openS(){$("loc").value=S.loc;$("custom").hidden=S.loc!=="c";$("lat").value=S.lat;$("lon").value=S.lon;$("tzi").value=S.tz;$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("sky").checked=S.sky;$("sheet").classList.add("open");$("loc").focus()}
+function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
+$("setBtn").onclick=openS;$("xBtn").onclick=closeS;$("doneBtn").onclick=closeS;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeS()};
+$("loc").onchange=e=>{S.loc=e.target.value==="c"?"c":+e.target.value;$("custom").hidden=S.loc!=="c";save();sel=todayIn(loc().tz);render()};
+["lat","lon"].forEach(k=>$(k).oninput=e=>{S[k]=e.target.value;save();render()});
+$("tzi").onchange=e=>{S.tz=e.target.value;save();render()};$("cand").onchange=e=>{S.cand=e.target.value;save();render()};
+["secs","h24","sky"].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save();render()});
+const ro=new ResizeObserver(()=>render());ro.observe($("arcFig"));ro.observe($("cmp"));
+render();setInterval(()=>{render();checkAlerts()},15000);
+}
+</script>
+</body>
+</html>
