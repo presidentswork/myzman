@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MyZman</title>
+<title>MyZman · Daily Zmanim</title>
+<meta name="description" content="Daily zmanim for any date and place: dawn to nightfall, Shabbos and Yom Tov candle lighting, fasts, Chanukah and the Omer, with Hebrew dates and the direction to Yerushalayim.">
+<meta name="application-name" content="MyZman">
+<meta name="apple-mobile-web-app-title" content="MyZman">
+<meta name="theme-color" content="#c48b69">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MyZman">
+<meta property="og:title" content="MyZman · Daily Zmanim">
+<meta property="og:description" content="Daily zmanim for any date and place: dawn to nightfall, Shabbos and Yom Tov candle lighting, fasts, Chanukah and the Omer, with Hebrew dates and the direction to Yerushalayim.">
+<meta property="og:image" content="https://raw.githubusercontent.com/presidentswork/myzman/main/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MyZman">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MyZman · Daily Zmanim">
+<meta name="twitter:description" content="Daily zmanim for any date and place: dawn to nightfall, Shabbos and Yom Tov candle lighting, fasts, Chanukah and the Omer, with Hebrew dates and the direction to Yerushalayim.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/presidentswork/myzman/main/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c48b69'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23fff1d6'/%3E%3Crect y='40' width='64' height='24' fill='%23c48b69'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -160,11 +177,75 @@ background:radial-gradient(130% 110% at 100% 0,#6a3a20 0,#2a1d15 55%,#1d1510 100
 .tl>.sec:first-child .rl::before{top:60%}
 .tl>:last-child .rl::before{bottom:50%}
 .uc,.week,.dir{background:var(--card2)}
+
+/* ---- v7: tighter proportions ---- */
+.skyIn h1{font-size:36px;letter-spacing:-.02em}
+.loc{font-size:14px}
+.sky{height:clamp(330px,44vh,390px)}
+.axis{bottom:86px;font-size:12.5px}
+.hero{margin-top:-66px;padding:18px 20px 16px;border-radius:26px}
+.hero .big .he{font-size:clamp(22px,6vw,28px)}
+.hero .big time{font-size:clamp(40px,11vw,50px)}
+.prog{margin-top:12px;height:4px}
+.date{padding:8px 6px;border-radius:22px}.date b{font-size:16px}.date small{font-size:12.5px}
+.strip button{font-size:13px;min-height:42px;padding:6px 11px;border-radius:14px}
+.chip{font-size:14px;padding:5px 11px}
+.shab{padding:16px 20px;border-radius:24px}
+.shab .t .he{font-size:21px}.srow .he{font-size:17px}.srow time{font-size:20px}
+h3{font-size:16px;margin:26px 6px 10px}
+.card{border-radius:24px}
+.tl .row{min-height:62px;padding-block:9px}
+.rl{margin-block:-9px}
+.row .nm{font-size:18px}.row .nm small{font-size:13px}.row .en{font-size:12.5px}
+.row time{font-size:20px}
+.uc .top b{font-size:18px}.uc .tt{font-size:14px}
+.brg b{font-size:26px}
+.tabs{width:min(460px,calc(100% - 24px));padding:5px}.tabs svg{width:24px;height:24px}.tabs button{font-size:12px;padding:8px 0 6px}
+.cb{width:44px;height:44px}.cb svg{width:22px;height:22px}
+/* ---- tablet and desktop ---- */
+@media(min-width:700px){.wrap,.bar,.skyIn,.axis{max-width:680px}.skyIn h1{font-size:40px}}
+@media(min-width:1000px){
+ .wrap,.bar,.skyIn,.axis{max-width:1120px}
+ .sky{height:380px}.skyIn{padding-left:28px;padding-right:28px}.axis{padding:0 28px}
+ body[data-v=vZ] main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);column-gap:32px;align-items:start}
+ body[data-v=vZ] #col1{position:sticky;top:72px}
+ body[data-v=vZ] #vZ>h3{margin-top:22px}
+ body[data-v=vZ] .note{grid-column:1/-1}
+ .hero{margin-top:-66px}
+ .up{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vD .dir{max-width:640px;margin-inline:auto}#vD h3{max-width:640px;margin-inline:auto}
+ .week{max-width:860px}
+ .strip{flex-wrap:wrap;overflow:visible}
+}
+
+/* ---- v8: the next zman sits on the sky; the sky is the whole first screen ---- */
+body[data-v=vZ] .sky{height:clamp(560px,80vh,720px)}
+body[data-v=vZ] .skyIn h1{display:none}
+body[data-v=vZ] .bar h2{opacity:1}
+.skyIn{padding-top:calc(76px + env(safe-area-inset-top))}
+.skyHero .hrow{align-items:center}
+.skyHero .lbl{font-size:14px;color:var(--mut)}
+.skyHero .cd{font-size:15px;padding:5px 12px;border-radius:999px;background:var(--btn);color:var(--acc)}
+.skyHero .big{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:10px}
+.skyHero .big .he{font-size:clamp(26px,7.4vw,44px);font-weight:800;line-height:1.05}
+.skyHero .big time{font-size:clamp(64px,18vw,108px);font-weight:700;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.skyHero .en{font-size:13.5px;color:var(--mut);text-align:right;margin-top:8px}
+.skyHero .prog{margin-top:14px;height:4px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.skyHero .loc{margin-top:10px;font-size:13.5px}
+.bar.solid{box-shadow:0 0 0 100vmax color-mix(in srgb,var(--s3) 78%,transparent);clip-path:inset(0 -100vmax)}
+body[data-v=vZ] .sky{height:clamp(540px,74vh,680px)}
+body[data-v=vZ] .axis{bottom:50px}
+#dateBox{margin-top:-4px;position:relative;z-index:2}
+@media(min-width:1000px){
+ body[data-v=vZ] .sky{height:clamp(560px,72vh,640px)}
+ .skyHero{max-width:720px}
+ body[data-v=vZ] #col1{top:72px}
+}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
 </head>
-<body>
+<body data-v="vZ">
 <header class="bar" id="bar">
   <button class="cb" id="nowBtn" aria-label="Go to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10" opacity=".45"/><path id="hand" d="M12 12 L12 5" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button>
   <h2 id="barTitle">MyZman</h2>
@@ -172,18 +253,19 @@ background:radial-gradient(130% 110% at 100% 0,#6a3a20 0,#2a1d15 55%,#1d1510 100
 </header>
 
 <div class="sky" id="sky"><svg id="arc" role="img" aria-label="The sky right now: the sun or moon in its real position, with today's zmanim on the sun's path"></svg>
-  <div class="skyIn"><h1 id="title">MyZman</h1><p class="loc" id="locLine"></p></div>
-  <div class="axis"><span id="axL"></span><span id="axM"></span><span id="axR"></span></div>
-</div>
-<main class="wrap">
-  <section id="vZtop">
-    <div class="card hero" id="hero">
+  <div class="skyIn"><i id="sentinel" style="display:block;height:1px"></i><h1 id="title">MyZman</h1>
+    <section id="vZtop" class="skyHero">
       <div class="hrow"><span class="lbl" id="hLbl">Next zman</span><span class="cd" id="hCd"></span></div>
       <div class="big" dir="rtl"><span class="he" id="hName"></span><time id="hTime"></time></div>
       <div class="en" id="hEn"></div>
       <div class="prog" aria-hidden="true"><i id="hProg"></i></div>
-    </div>
-  </section>
+      <p class="loc" id="locLine"></p>
+    </section>
+  </div>
+  <div class="axis"><span id="axL"></span><span id="axM"></span><span id="axR"></span></div>
+</div>
+<main class="wrap">
+ <div id="col1">
   <div id="dateBox">
     <div class="card date">
       <button class="ar" id="prev" aria-label="Previous day">&#8249;</button>
@@ -193,10 +275,13 @@ background:radial-gradient(130% 110% at 100% 0,#6a3a20 0,#2a1d15 55%,#1d1510 100
     </div>
     <div class="strip" id="strip" aria-label="Days"></div>
   </div>
-
-  <section id="vZ">
+  <div id="vZside">
     <div class="chips he" id="chips" dir="rtl"></div>
     <div class="shab" id="shab"></div>
+  </div>
+ </div>
+
+  <section id="vZ">
     <h3 class="he">סדר היום</h3>
     <div class="card list tl" id="am"></div>
   </section>
@@ -208,7 +293,7 @@ background:radial-gradient(130% 110% at 100% 0,#6a3a20 0,#2a1d15 55%,#1d1510 100
 
   <section id="vU" hidden>
     <h3 class="he">שבתות, ימים טובים ותעניות</h3>
-    <div class="up" id="up"></div>
+    <div class="up" id="up" dir="rtl"></div>
     <button class="more" id="moreBtn">Show more</button>
   </section>
 
@@ -342,7 +427,7 @@ function zmanim(D,L){
   Object.assign(tzRow,{id:tzRow.id==="fastE"?"fastE":"tzeis",he,en:(isSh?"Shabbos":yk?"Yom Kippur":"Yom Tov")+" ends · 3 stars",sp:1,end:1});Object.assign(rtRow,{he,hn:"ר״ת",en:"Ends · Rabbeinu Tam",sp:1,end:1})}
  // Chanukah
  const ch1=I.evs.find(e=>e.getFlags()&F.CHANUKAH_CANDLES);
- if(ch1){const n=ch1.render("he-x-NoNikud").replace(/^חנוכה: /,"");const t=w===5?ss-cm*6e4-1:isSh?tz+6e4:tz;add(Z("chanukah","הדלקת נר חנוכה",n,"Chanukah candles",w===5?"Before Shabbos candles":isSh?"After havdalah":"At nightfall",t,1,"pm",1))}
+ if(ch1){const n=ch1.render("he-x-NoNikud").replace(/^חנוכה: /,"");const t=w===5?ss-cm*6e4-1:isSh?tz+6e4:tz;add(Z("chanukah","הדלקת נר חנוכה",n,"Chanukah candles",w===5?"Before Shabbos candles":isSh?"After havdalah":"At nightfall",t,w===5?-1:1,"pm",1))}
  // Omer (counted tonight)
  if(I.omer)add(Z("omer","ספירת העומר","",`Count the Omer · day ${I.omer}`,"After nightfall",tz,1,"pm",1));
  z.sort((a,b)=>a.t-b.t);return z}
@@ -415,7 +500,7 @@ function renderShab(T){const sp=span(sel);if(!sp){$("shab").hidden=true;return}$
  $("shab").innerHTML=`<div class="t" dir="rtl"><span class="he">${esc(spanTitle(sp))}</span><small dir="ltr">${range}</small></div>`+rows.join("")}
 
 function drawArc(Z,now){const s=$("arc"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const z=id=>Z.find(x=>x.id===id).t,sr=z("netz"),ss=z("shkia");
- const hy=H-112,top=Math.min(176,hy-110),x0=W*.08,x1=W*.92,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim();
+ const hb=$("vZtop").hidden?0:$("vZtop").getBoundingClientRect().bottom-s.getBoundingClientRect().top,hy=H-(document.body.dataset.v==="vZ"?72:104),top=Math.max(Math.min(W>=700?150:142,hy-96),Math.min(hb+70,hy-120)),x0=Math.max(W*.08,(W-1120)/2+40),x1=W-Math.max(W*.08,(W-1120)/2+40),ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim();
  const P=t=>{const p=(t-sr)/(ss-sr);return[x0+(x1-x0)*p,hy-(hy-top)*Math.sin(Math.PI*Math.min(1,Math.max(0,p)))]};
  const path=(a,b)=>{let d="";for(let i=0;i<=48;i++){const[x,y]=P(a+(b-a)*i/48);d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}return d};
  let o=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".72" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
@@ -478,10 +563,10 @@ $("dpick").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y)
 document.addEventListener("keydown",e=>{if($("sheet").classList.contains("open")){if(e.key==="Escape")closeS();return}if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
 document.addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
 function setView(v){view=v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
- ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";const t={vZ:"MyZman",vW:"Week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
+ ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";document.body.dataset.v=v;const t={vZ:"MyZman",vW:"Week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("moreBtn").onclick=()=>{upN+=40;render()};
-new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("title"));
+new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("sentinel"));
 // settings
 $("loc").innerHTML=LOCS.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join("")+'<option value="c">Custom coordinates…</option>';
 $("tzi").innerHTML=ZONES.map(z=>`<option>${z}</option>`).join("");
@@ -493,7 +578,7 @@ $("loc").onchange=e=>{S.loc=e.target.value==="c"?"c":+e.target.value;$("custom")
 ["lat","lon"].forEach(k=>$(k).oninput=e=>{S[k]=e.target.value;changed()});
 $("tzi").onchange=e=>{S.tz=e.target.value;changed()};$("il").onchange=e=>{S.il=e.target.checked;changed()};$("cand").onchange=e=>{S.cand=e.target.value;changed()};
 ["secs","h24","sky"].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;changed()});
-const ro=new ResizeObserver(()=>render());ro.observe($("sky"));ro.observe($("cmp"));
+const ro=new ResizeObserver(()=>render());ro.observe($("sky"));ro.observe($("vZtop"));ro.observe($("cmp"));
 render();setTimeout(()=>document.documentElement.classList.add("live"),60);setInterval(render,15000);
 }
 </script>
