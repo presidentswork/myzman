@@ -128,12 +128,12 @@ tbody tr{cursor:pointer}
 <body>
 <header class="bar" id="bar">
   <button class="cb" id="nowBtn" aria-label="Go to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10" opacity=".45"/><path id="hand" d="M12 12 L12 5" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button>
-  <h2 id="barTitle">Zmanim</h2>
+  <h2 id="barTitle">MyZman</h2>
   <button class="cb" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <main class="wrap">
-  <h1 id="title">Zmanim</h1>
+  <h1 id="title">MyZman</h1>
   <div id="dateBox">
     <div class="card date">
       <button class="ar" id="prev" aria-label="Previous day">&#8249;</button>
@@ -427,7 +427,7 @@ document.addEventListener("keydown",e=>{if($("sheet").classList.contains("open")
 document.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b){const id=b.dataset.b,i=S.bells.indexOf(id);i<0?S.bells.push(id):S.bells.splice(i,1);save();if(i<0){chime();toast("Alert on while MyZman is open")}render();return}
  const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
 function setView(v){view=v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
- ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);const t={vZ:"Zmanim",vW:"Week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
+ ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);const t={vZ:"MyZman",vW:"Week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("moreBtn").onclick=()=>{upN+=40;render()};
 new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("title"));
