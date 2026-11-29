@@ -753,7 +753,7 @@ function drawArc(Z,now){const s=$("arc"),W=s.clientWidth,H=s.clientHeight;if(!W)
   o+=`<circle cx="${mx}" cy="${my}" r="40" fill="url(#glow)" opacity=".35"/><circle cx="${mx}" cy="${my}" r="17" fill="#f3ecdc" opacity=".14"/><rect width="${W}" height="${H}" fill="#f6efe0" mask="url(#mm)" opacity="${WX?Math.max(.25,1-WX.cover/120).toFixed(2):1}"/>`;
   if(CUR==="dawn"||CUR==="dusk"){const ex=CUR==="dawn"?x0:x1;o+=`<circle cx="${ex}" cy="${hy+10}" r="120" fill="url(#glow)" opacity=".7"/>`}}
  // layered hills settle into the page ground
- o+=`<path d="M0 ${hy-4} C ${W*.22} ${hy-30}, ${W*.42} ${hy+6}, ${W*.62} ${hy-16} S ${W*.9} ${hy-8}, ${W} ${hy-20} V ${H} H 0 Z" fill="${ink}" opacity=".07"/>`;
+ o+=`<defs><linearGradient id="hillF" x1="0" y1="${hy-30}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${ink}" stop-opacity=".09"/><stop offset=".45" stop-color="${ink}" stop-opacity=".05"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></linearGradient></defs><path d="M0 ${hy-4} C ${W*.22} ${hy-30}, ${W*.42} ${hy+6}, ${W*.62} ${hy-16} S ${W*.9} ${hy-8}, ${W} ${hy-20} V ${H} H 0 Z" fill="url(#hillF)"/>`;
  s.innerHTML=o}
 
 function renderWeek(T){const cols=[["alos","עלות"],["netz","הנץ"],["shmaG","ק״ש"],["tfilaG","תפילה"],["shkia","שקיעה"],["tzeis","צאת"]];
