@@ -498,11 +498,11 @@ html{background:#151a36}body{background:transparent}
   <div class="wmet" id="wmet" role="tablist" aria-label="Weather details"></div>
   <div class="wbig"><b id="wbig"></b><span id="wsub"></span></div>
   <div class="wfig"><svg id="wchart" role="img" aria-label="Hourly chart with zmanim marked"></svg></div><div class="wicons" id="wicons"></div>
-  <div id="wlist"></div>
   <h4>Daily summary</h4><div class="card wtxt" id="wsum"></div>
   <h4 id="wabT"></h4><div class="card wtxt" id="wab"></div>
   </div>
   <div id="wov"></div>
+  <div id="wlist"></div>
 </div></div></div>
 <div class="sheet" id="csheet" role="dialog" aria-modal="true" aria-labelledby="cT">
   <div class="panel cpanel">
@@ -893,9 +893,9 @@ function renderSheet(){if(!WXF)return;$("wBack").hidden=true;renderOv();const D=
  if(!ix.length)return;const M=metric(wMet,ix);$("wbig").textContent=M.big;$("wsub").textContent=M.sub;$("wsum").textContent=M.sum;$("wabT").textContent="About "+MN[wMet].toLowerCase();$("wab").textContent=M.ab;
  $("wicons").innerHTML=wMet==="cond"?ix.filter((i,k)=>k%3===0).map(i=>`<span>${wi(H.weather_code[i],H.is_day[i])}</span>`).join(""):"";
  drawW(M,ix,a,dd,same(dd,T));
- $("wlist").innerHTML=wMet!=="cond"?"":`<h4>10-day forecast</h4><div class="card d10">`+(()=>{const lo=Math.min(...D.temperature_2m_min),hi=Math.max(...D.temperature_2m_max);
+ $("wlist").innerHTML=`<h4>10-day forecast</h4><div class="card d10">`+(()=>{const lo=Math.min(...D.temperature_2m_min),hi=Math.max(...D.temperature_2m_max);
   return D.time.map((t,i)=>{const d=dateAt(t*1e3+432e5),p=D.precipitation_probability_max[i]??0,l=(D.temperature_2m_min[i]-lo)/(hi-lo)*100,w=(D.temperature_2m_max[i]-D.temperature_2m_min[i])/(hi-lo)*100;
-   return`<button class="d1" data-wd="${i}"><span class="dn">${same(d,T)?"Today":EDS[dow(d)]}<small class="he">${esc(hdate(d,1))}</small></span>${wi(D.weather_code[i])}<em>${p>=30?p+"%":""}</em><span class="lo">${deg(D.temperature_2m_min[i])}</span><span class="bar"><i style="left:${l.toFixed(1)}%;width:${Math.max(4,w).toFixed(1)}%"></i></span><span>${deg(D.temperature_2m_max[i])}</span></button>`}).join("")})()+`</div>`}
+   return`<button class="d1" data-wd="${i}" data-det="${wMet}"><span class="dn">${same(d,T)?"Today":EDS[dow(d)]}<small class="he">${esc(hdate(d,1))}</small></span>${wi(D.weather_code[i])}<em>${p>=30?p+"%":""}</em><span class="lo">${deg(D.temperature_2m_min[i])}</span><span class="bar"><i style="left:${l.toFixed(1)}%;width:${Math.max(4,w).toFixed(1)}%"></i></span><span>${deg(D.temperature_2m_max[i])}</span></button>`}).join("")})()+`</div><p class="wsrc">Forecast from Open-Meteo · tap a tile to see its chart</p>`}
 function drawW(M,ix,a,dd,isT){const s=$("wchart"),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;const H=WXF.h,pl=6,pr=46,pt=40,pb=24,cw=W-pl-pr,ch=Hh-pt-pb;
  const all=M.s.flatMap(x=>x.v).filter(x=>x!=null);let lo=M.min??Math.min(...all),hi=M.max??Math.max(...all);if(M.min==null||M.max==null){const pad=(hi-lo||1)*.15;if(M.min==null)lo-=pad;if(M.max==null)hi+=pad}
  const X=t=>pl+(t-a)/(24*36e5)*cw,Y=v=>pt+ch-(v-lo)/(hi-lo||1)*ch,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim(),f=M.fmt||(x=>Math.round(x));
@@ -988,7 +988,7 @@ function renderOv(){if(!WXF)return;const H=WXF.h,D=WXF.d,now=Date.now(),i=Math.m
  <button class="wtile" data-det="hum">${tl("hum","Humidity")}<span class="wtv">${r(hum)}%</span><span class="wtd">The dew point is ${deg(dp)} right now.</span></button>
  ${mo?`<div class="wtile w2 wmoon">${tl("hum",mo.name).replace(MI.hum,'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>')}<span class="wrows"><span><b>Illumination</b>${mo.ill}%</span><span><b>Next full moon</b>${mo.full<1?"Tonight":mo.full+" days"}</span><span><b>Kiddush Levana</b>${esc(mo.kl)}</span><span><b>Next molad</b>${gdate(dateAt(mo.molad),{weekday:"short",month:"short",day:"numeric"})}</span></span>${moonSvg(mo.k,110)}</div>`:""}
  <button class="wtile" data-det="pres">${tl("pres","Pressure")}<svg class="wgauge" viewBox="0 0 120 100" aria-hidden="true">${Array.from({length:41},(_,k)=>{const a=(-135+k*270/40)*R,on=Math.abs(k/40-pa)<.03;return`<line x1="${60+44*Math.sin(a)}" y1="${56-44*Math.cos(a)}" x2="${60+(on?30:37)*Math.sin(a)}" y2="${56-(on?30:37)*Math.cos(a)}" stroke="currentColor" stroke-width="${on?3:1.4}" stroke-opacity="${on?1:.35}" stroke-linecap="round"/>`}).join("")}<text x="60" y="52" text-anchor="middle" font-size="12" fill="currentColor">${trend}</text><text x="60" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">${imp?pv.toFixed(2):r(pv)}</text><text x="60" y="81" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".75">${imp?"inHg":"hPa"}</text><text x="26" y="98" font-size="9" fill="currentColor" fill-opacity=".75">Low</text><text x="80" y="98" font-size="9" fill="currentColor" fill-opacity=".75">High</text></svg></button>
- </div><p class="wsrc">Forecast from Open-Meteo · tap a tile to see its chart</p>`;
+ </div>`;
  $("wov").innerHTML=h}
 
 /* ---- location: search, my location, recent and popular places ---- */
