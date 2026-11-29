@@ -402,6 +402,10 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
 .crow{display:flex;justify-content:center;margin-top:14px}.cbtn{border-radius:999px;padding:12px 22px;font-weight:700;min-height:46px}
 .date .mid{border-radius:16px}.date .mid:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .date b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);opacity:.7}
+
+.sheet{overscroll-behavior:contain;touch-action:pan-y}
+.sheet .panel,.wpanel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet .panel{max-height:90vh;max-height:90dvh;overflow-y:auto}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -984,7 +988,7 @@ function renderOv(){if(!WXF)return;const H=WXF.h,D=WXF.d,now=Date.now(),i=Math.m
 /* ---- location: search, my location, recent and popular places ---- */
 const placeOf=(name,lat,lon,tz,cc)=>{const il=tz==="Asia/Jerusalem"||cc==="IL";return{name,lat:+(+lat).toFixed(4),lon:+(+lon).toFixed(4),tz,il,cand:il?(/jerusalem|ירושלים/i.test(name)?40:30):18}};
 const PRESETS=LOCS.map(l=>({name:l[0],lat:l[1],lon:l[2],tz:l[3],cand:l[4],il:l[3]==="Asia/Jerusalem"}));
-function setPlace(p){S.place=p;S.recent=[p,...(S.recent||[]).filter(r=>!(Math.abs(r.lat-p.lat)<.01&&Math.abs(r.lon-p.lon)<.01))].slice(0,6);sel=todayIn(p.tz);closeL();changed();scrollTo({top:0})}
+function setPlace(p){S.place=p;S.recent=[p,...(S.recent||[]).filter(r=>!(Math.abs(r.lat-p.lat)<.01&&Math.abs(r.lon-p.lon)<.01))].slice(0,6);sel=todayIn(p.tz);lockY=0;closeL();changed()}
 const litem=(p,i,sub)=>`<button class="litem" data-pl="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>${esc(p.name)}</b><small>${esc(sub||p.tz.replace(/_/g," "))}</small></span>${Math.abs(p.lat-L.lat)<.002&&Math.abs(p.lon-L.lon)<.002?'<i class="lcur">Current</i>':""}</button>`;
 let LIST=[];
 const near=(a,b)=>Math.abs(a.lat-b.lat)<.02&&Math.abs(a.lon-b.lon)<.02;
@@ -1023,6 +1027,13 @@ $("cPrev").onclick=()=>{CM.m--;if(CM.m<1){CM.m=12;CM.y--}renderC()};$("cNext").o
 $("cToday").onclick=()=>{sel=todayIn(L.tz);closeC();render()};$("cX").onclick=closeC;
 $("csheet").onclick=e=>{if(e.target.id==="csheet"){closeC();return}const b=e.target.closest("[data-cd]");if(b){sel=fromKey(+b.dataset.cd);closeC();render()}};
 $("cgrid").onkeydown=e=>{const b=e.target.closest("[data-cd]");if(!b)return;const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!mv)return;e.preventDefault();const k=fromKey(+b.dataset.cd),D=addD(k,mv);if(D.m!==CM.m){CM={y:D.y,m:D.m};renderC()}const t=$("cgrid").querySelector(`[data-cd="${key(D)}"]`);if(t)t.focus()};
+
+/* ---- background scroll lock while any sheet is open (works on iPhone Safari) ---- */
+let lockY=0,locked=false;
+function syncLock(){const open=["sheet","lsheet","csheet","wsheet"].some(id=>$(id).classList.contains("open")),b=document.body.style;
+ if(open&&!locked){locked=true;lockY=scrollY;Object.assign(b,{position:"fixed",top:-lockY+"px",left:"0",right:"0",width:"100%"})}
+ else if(!open&&locked){locked=false;Object.assign(b,{position:"",top:"",left:"",right:"",width:""});scrollTo(0,lockY)}}
+new MutationObserver(syncLock).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
