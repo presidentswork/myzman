@@ -686,7 +686,7 @@ function render(){
  CUR=phase(now,isT?Z:zmanim(T,L));paint(CUR);if(typeof applyWx==="function"&&BG.w)applyWx();$("locLine").innerHTML="<span>"+esc(L.name)+"</span><span class=\"dot\">·</span><span class=\"he\">"+esc(hdate(T))+"</span>"+(WX?`<button class="wxb" id="wxBtn">${wi(WX.code,!["night","dusk"].includes(CUR))}${esc(WX.label)} ${Math.round(WX.temp)}°${(n=>n?" · "+esc(n):"")(nowcast())}<span class="go" aria-hidden="true">›</span></button>`:"");
  $("dLine").textContent=EDAY[w]+" · "+hdate(sel);
  const tzn=new Intl.DateTimeFormat("en-US",{timeZone:L.tz,timeZoneName:"short"}).formatToParts(new Date(Date.UTC(sel.y,sel.m-1,sel.d,12))).find(p=>p.type==="timeZoneName").value;
- const rel=diff(sel,T);$("locBtn").setAttribute("aria-label","Location: "+L.name+". Change location");$("dSub").innerHTML=esc(rel===0?"Today":rel===1?"Tomorrow":rel===-1?"Yesterday":gdate(sel,{month:"short",day:"numeric",year:sel.y!==T.y?"numeric":undefined}))+(rel===0?"":" · <span class=\"backT\" id=\"backT\">Back to today ›</span>")+esc(" · "+L.name+" · "+tzn);
+ const rel=diff(sel,T);$("locBtn").setAttribute("aria-label","Location: "+L.name+". Change location");$("dSub").innerHTML=esc(rel===0?"Today":rel===1?"Tomorrow":rel===-1?"Yesterday":gdate(sel,{month:"short",day:"numeric",year:sel.y!==T.y?"numeric":undefined}))+esc(" · "+L.name+" · "+tzn)+(rel===0?"":" · <span class=\"backT\" id=\"backT\">Back to today ›</span>");
  $("dpick").value=`${sel.y}-${String(sel.m).padStart(2,"0")}-${String(sel.d).padStart(2,"0")}`;
  // day strip
  let st="";for(let i=-1;i<=12;i++){const D=addD(sel,i),r=diff(D,T),J=info(D,L),mark=J.evs.length||dow(D)===6;
