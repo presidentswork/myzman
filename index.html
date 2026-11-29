@@ -367,7 +367,7 @@ html{background:#151a36}body{background:transparent}
 
 /* ---- v14: liquid-glass sheets, icon-only location, calendar ---- */
 .sheet{background:rgba(8,6,20,.22);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.sheet .panel{position:relative;background:color-mix(in srgb,var(--s3) 68%,transparent);color:var(--ink);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
+.sheet .panel{position:relative;background:color-mix(in srgb,var(--s3) 86%,transparent);color:var(--ink);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
  border:1px solid rgba(255,255,255,.28);border-bottom:0;border-radius:34px 34px 0 0;box-shadow:0 -12px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4);padding-top:26px}
 .dark .sheet .panel{background:color-mix(in srgb,var(--s3) 62%,transparent);border-color:rgba(255,255,255,.14);box-shadow:0 -12px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
 .sheet .panel::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--ink);opacity:.25}
@@ -463,6 +463,18 @@ html{background:#151a36}body{background:transparent}
 .shab .srow time small{order:2;text-align:left}
 .shab .srow.sday{grid-template-columns:minmax(0,1fr) auto;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,236,218,.14)}
 .shab .srow.sday .swx{justify-self:end}
+
+/* settings: on/off switches */
+.sheet .panel .tgrow{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:54px;margin:0!important;border-bottom:1px solid var(--line);cursor:pointer}
+.tgrow span{flex:1;font-size:16px;font-weight:600}
+.tgrow input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tgl{display:flex;align-items:center;gap:10px;font-style:normal}
+.tgl::before{content:"Off";font-size:14px;font-weight:600;color:var(--mut);min-width:26px;text-align:right}
+.tgl::after{content:"";width:51px;height:31px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent);
+ background-image:radial-gradient(circle at 15.5px 50%,#fff 12.5px,transparent 13.5px);transition:background-color .2s,background-position .2s;background-repeat:no-repeat;background-position:0 0}
+.tgrow input:checked+.tgl::before{content:"On";color:var(--acc)}
+.tgrow input:checked+.tgl::after{background-color:var(--acc);background-position:20px 0}
+.tgrow input:focus-visible+.tgl::after{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -574,9 +586,9 @@ html{background:#151a36}body{background:transparent}
     <label for="cand">Candle lighting before sunset</label>
     <select id="cand"><option value="">Location default</option><option value="15">15 minutes</option><option value="18">18 minutes</option><option value="20">20 minutes</option><option value="22">22 minutes</option><option value="24">24 minutes</option><option value="30">30 minutes</option><option value="40">40 minutes</option></select>
     <label>Display</label>
-    <label class="sw"><span>Show seconds</span><input type="checkbox" id="secs"></label>
-    <label class="sw"><span>24-hour clock</span><input type="checkbox" id="h24"></label>
-    <label class="sw"><span>Colours follow the sky</span><input type="checkbox" id="sky"></label>
+    <label class="sw tgrow"><span>Show seconds</span><input type="checkbox" role="switch" id="secs"><i class="tgl" aria-hidden="true"></i></label>
+    <label class="sw tgrow"><span>24-hour clock</span><input type="checkbox" role="switch" id="h24"><i class="tgl" aria-hidden="true"></i></label>
+    <label class="sw tgrow"><span>Colours follow the sky</span><input type="checkbox" role="switch" id="skyc"><i class="tgl" aria-hidden="true"></i></label>
     <button class="done" id="doneBtn">Done</button>
   </div>
 </div>
@@ -1183,12 +1195,12 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dat
 $("moreBtn").onclick=()=>{upN+=40;render()};
 new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("sentinel"));
 // settings
-function openS(){$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("sky").checked=S.sky;$("sheet").classList.add("open");$("cand").focus()}
+function openS(){$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("skyc").checked=S.sky;$("sheet").classList.add("open");$("cand").focus()}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
 const changed=()=>{IC.clear();save();render();loadWx()};
 $("setBtn").onclick=openS;$("xBtn").onclick=closeS;$("doneBtn").onclick=closeS;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeS()};
 $("cand").onchange=e=>{S.cand=e.target.value;changed()};
-["secs","h24","sky"].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;changed()});
+[["secs","secs"],["h24","h24"],["skyc","sky"]].forEach(([id,k])=>$(id).onchange=e=>{S[k]=e.target.checked;changed()});
 const ro=new ResizeObserver(()=>render());new ResizeObserver(()=>{if($("wsheet").classList.contains("open"))renderSheet()}).observe($("wchart"));ro.observe($("sky"));ro.observe($("vZtop"));ro.observe($("cmp"));
 bgSize();render();loadWx();setTimeout(()=>document.documentElement.classList.add("live"),60);setInterval(render,15000);setInterval(loadWx,15*6e4);
 }
