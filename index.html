@@ -306,6 +306,18 @@ body[data-v=vZ] .axis{bottom:50px}
 .d1 em{font-style:normal;font-size:12px;color:#2f78c4;font-weight:700}.dark .d1 em{color:#8cc4ff}.d1 .lo{color:var(--mut);text-align:right}
 .d1 .bar{position:relative;height:5px;border-radius:9px;background:var(--line)}.d1 .bar i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#e6b25a,var(--acc))}
 .wsrc{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
+
+/* ---- v11: stronger, consistent contrast in every sky phase (secondary text 5.4:1+, past zmanim 4.8:1+, orange 4.6:1+) ---- */
+:root{--mut:rgba(21,17,13,.66);--past:rgba(21,17,13,.62);--acc:#a3461a;--card:rgba(255,255,255,.5);--card2:rgba(255,255,255,.7);--line:rgba(21,17,13,.13)}
+:root.dark{--ink:#fbf8f3;--mut:rgba(251,248,243,.74);--past:rgba(251,248,243,.68);--acc:#ffb37f;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14)}
+.tl .row.past .nm,.tl .row.past time{opacity:1;color:var(--past)}
+.tl .row.past.sp .nm{color:var(--acc)}
+.tl .row.past .nm small{color:var(--past)}
+.row .nm small,.row .en{color:var(--mut)}
+.skyHero .lbl,.skyHero .en,.loc,.axis{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.shab{--mut:rgba(255,236,218,.74)}
+.dark .wmet button[aria-selected=true]{color:#2a1608}
+.dark .tl .row.next{background:linear-gradient(270deg,rgba(255,179,127,.16),transparent)}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
