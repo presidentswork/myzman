@@ -628,7 +628,10 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 .klive i{width:7px;height:7px;border-radius:50%;background:#fff;animation:kpulse 1.6s ease-in-out infinite}
 @keyframes kpulse{50%{opacity:.3}}
 .kvid{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0b0d16}
-.kvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.kvid iframe,.kvid #kPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.koff{gap:4px!important;padding:12px 18px!important}
+.kbtn{margin-top:8px;justify-self:center;background:#f4efe8;color:#1d1510;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none}
+.kretry{justify-self:center;color:#f4efe8;opacity:.8;font-size:13px;text-decoration:underline;min-height:36px}
 .koff{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;padding:20px;color:#f4efe8;background:radial-gradient(80% 90% at 50% 100%,#6a3a20,#1d1510)}
 .koff b{font-size:26px}.koff span{font-size:14px;opacity:.85;max-width:340px}
 .kfoot{font-size:12.5px;color:var(--mut);margin:10px 4px 0;line-height:1.5}.kfoot a{color:var(--acc);font-weight:700;text-decoration:none;white-space:nowrap}
@@ -1390,8 +1393,22 @@ function kotelOff(){const p={};for(const x of new Intl.DateTimeFormat("en-US",{t
  if(!off&&HC)try{const D={y:+p.year,m:+p.month,d:+p.day},J={lat:31.7767,lon:35.2345,tz:"Asia/Jerusalem",il:true},I=info(D,J),N=info(addD(D,1),J);if((I.fl&F.CHAG&&h<19)||(N.fl&F.CHAG&&h>=15))off=true}catch(e){}
  return off}
 function renderKotel(){const v=$("kVid");if(!v)return;$("kTime").textContent=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jerusalem",hour:"numeric",minute:"2-digit"}).format(new Date())+" there";
- const off=kotelOff();document.querySelector(".klive").hidden=off;if(off){if(v.dataset.s!=="off"){v.dataset.s="off";v.innerHTML=`<div class="koff"><b class="he">שבת שלום</b><span>The Kotel cameras are off for Shabbos and Yom Tov and come back after it ends in Yerushalayim.</span></div>`}return}
- if(v.dataset.s!=="on"){v.dataset.s="on";v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/live_stream?channel=${KOTEL_CH}&autoplay=1&mute=1&playsinline=1&rel=0" title="Live camera at the Western Wall" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}}
+ const off=kotelOff();document.querySelector(".klive").hidden=off||v.dataset.s==="fail";if(off){if(v.dataset.s!=="off"){v.dataset.s="off";v.innerHTML=`<div class="koff"><b class="he">שבת שלום</b><span>The Kotel cameras are off for Shabbos and Yom Tov and come back after it ends in Yerushalayim.</span></div>`}return}
+ if(v.dataset.s!=="on"&&v.dataset.s!=="fail"){v.dataset.s="on";KSRC=0;kotelPlay()}}
+// several Kotel streams; if YouTube reports one unavailable, move to the next
+const KSOURCES=[{list:null,ch:KOTEL_CH},{v:"AKGqd20ik_A"},{v:"FtI4lVfYov4"}];let KSRC=0,KPLAYER=null;
+function kotelFail(){const v=$("kVid");v.dataset.s="fail";document.querySelector(".klive").hidden=true;
+ v.innerHTML=`<div class="koff"><span>The live camera isn't streaming right now. Watch it on the Western Wall Heritage Foundation's site.</span><a class="kbtn" href="https://thekotel.org/en/western-wall/western-wall-cameras/" target="_blank" rel="noopener">Open live cameras ›</a><button class="kretry" id="kRetry">Try again</button></div>`;
+ $("kRetry").onclick=()=>{v.dataset.s="";renderKotel()}}
+function kotelPlay(){const v=$("kVid");if(KSRC>=KSOURCES.length){kotelFail();return}const src=KSOURCES[KSRC];
+ v.innerHTML=`<div id="kPlayer"></div>`;
+ const make=()=>{try{KPLAYER=new YT.Player("kPlayer",{width:"100%",height:"100%",host:"https://www.youtube.com",
+   ...(src.v?{videoId:src.v}:{}),playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,...(src.ch?{channel:src.ch}:{})},
+   events:{onError:()=>{KSRC++;kotelPlay()},onReady:e=>{try{e.target.mute();e.target.playVideo()}catch(x){}}}});
+   if(src.ch){const f=v.querySelector("iframe");if(f)f.src=`https://www.youtube.com/embed/live_stream?channel=${src.ch}&autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`}
+   clearTimeout(kotelPlay.t);kotelPlay.t=setTimeout(()=>{try{const st=KPLAYER&&KPLAYER.getPlayerState&&KPLAYER.getPlayerState();if(st!==1&&st!==3){KSRC++;kotelPlay()}}catch(x){}},14000)}catch(e){kotelFail()}};
+ if(window.YT&&YT.Player)make();else{(window.__ytq=window.__ytq||[]).push(make);if(!window.__ytl){window.__ytl=1;window.onYouTubeIframeAPIReady=()=>{(window.__ytq||[]).forEach(f=>f());window.__ytq=[]};
+  const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>kotelFail();document.head.appendChild(sc)}}}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
