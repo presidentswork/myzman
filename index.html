@@ -453,6 +453,7 @@ html{background:#151a36}body{background:transparent}
 #arc .mist{animation:mist 46s ease-in-out infinite alternate}#arc .mist.m2{animation-duration:64s;animation-direction:alternate-reverse}
 @keyframes mist{from{transform:translateX(-14%)}to{transform:translateX(34%)}}
 @media(prefers-reduced-motion:reduce){#arc .mist{animation:none}}
+#arc .hit{cursor:pointer;-webkit-tap-highlight-color:transparent}.sky{cursor:default}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -748,17 +749,19 @@ function drawArc(Z,now){const s=$("arc"),W=s.clientWidth,H=s.clientHeight;if(!W)
  // stars for night, dusk and dawn
  o+=`<path d="${path(sr,ss)}" fill="none" stroke="${ink}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
  const p=now?(now-sr)/(ss-sr):-1;if(p>0)o+=`<path d="${path(sr,Math.min(now,ss))}" fill="none" stroke="${ink}" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`;
- o+=Z.filter(x=>x.t>sr&&x.t<ss&&(["shmaG","tfilaG","chatzos","mg","plag"].includes(x.id)||x.sp)).map(x=>{const[cx,cy]=P(x.t);return`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${now&&x.t<=now?ink:"none"}" stroke="${x.sp?acc:ink}" stroke-opacity=".8" stroke-width="2"><title>${esc(x.en)}</title></circle>`}).join("");
- if(now&&p>=0&&p<=1){const[cx,cy]=P(now),col={morn:"#ffe2a8",gold:"#ffcf86",sunset:"#ffb069"}[CUR]||"#fff4d6";
+ ARC={dots:[],orb:null,W,H,ink,acc,now};
+ o+=Z.filter(x=>x.t>sr&&x.t<ss&&(["shmaG","tfilaG","chatzos","mg","plag"].includes(x.id)||x.sp)).map(x=>{const[cx,cy]=P(x.t);ARC.dots.push({x:cx,y:cy,z:x});return`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${now&&x.t<=now?ink:"none"}" stroke="${x.sp?acc:ink}" stroke-opacity=".8" stroke-width="2"><title>${esc(x.en)}</title></circle>`}).join("");
+ if(now&&p>=0&&p<=1){const[cx,cy]=P(now);ARC.orb={x:cx,y:cy,type:"sun",ss,sr};const col={morn:"#ffe2a8",gold:"#ffcf86",sunset:"#ffb069"}[CUR]||"#fff4d6";
   o+=`<g class="sunwrap" opacity="${WX?Math.max(.3,1-WX.cover/140).toFixed(2):1}"><circle class="halo" cx="${cx}" cy="${cy}" r="70" fill="url(#glow)"/><circle cx="${cx}" cy="${cy}" r="18" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></g>`}
  else if(now){// moon, lit by the Hebrew date
   const dd=HC?hd(todayIn(L.tz)).getDate():15,k=((dd-1)%29.53)/29.53,mx=W*.8,my=Math.max(96,top-10)+(CUR==="night"?0:20),off=k<=.5?-68*k:68*(1-k);
   o=o.replace('id="mc" r="17"',`id="mc" cx="${mx}" cy="${my}" r="17"`).replace('id="ms" r="17"',`id="ms" cx="${mx+off*(k<=.5?1:1)}" cy="${my}" r="${k>.47&&k<.53?0:17.5}"`);
-  o+=`<circle cx="${mx}" cy="${my}" r="40" fill="url(#glow)" opacity=".35"/><circle cx="${mx}" cy="${my}" r="17" fill="#f3ecdc" opacity=".14"/><rect width="${W}" height="${H}" fill="#f6efe0" mask="url(#mm)" opacity="${WX?Math.max(.25,1-WX.cover/120).toFixed(2):1}"/>`;
+  ARC.orb={x:mx,y:my,type:"moon"};o+=`<circle cx="${mx}" cy="${my}" r="40" fill="url(#glow)" opacity=".35"/><circle cx="${mx}" cy="${my}" r="17" fill="#f3ecdc" opacity=".14"/><rect width="${W}" height="${H}" fill="#f6efe0" mask="url(#mm)" opacity="${WX?Math.max(.25,1-WX.cover/120).toFixed(2):1}"/>`;
   if(CUR==="dawn"||CUR==="dusk"){const ex=CUR==="dawn"?x0:x1;o+=`<circle cx="${ex}" cy="${hy+10}" r="120" fill="url(#glow)" opacity=".7"/>`}}
  // layered hills settle into the page ground
  o+=hillsSVG(W,H,hy);
- s.innerHTML=o}
+ o+=arcLabels();
+ s.innerHTML=o;drawTip()}
 
 function renderWeek(T){const cols=[["alos","עלות"],["netz","הנץ"],["shmaG","ק״ש"],["tfilaG","תפילה"],["shkia","שקיעה"],["tzeis","צאת"]];
  let h=`<thead><tr><th>יום</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`;
@@ -1127,6 +1130,28 @@ function hillsSVG(W,H,hy){const warm={dawn:"#ffb38a",morn:"#ffe3c2",gold:"#ffc98
   <g class="hl" data-p=".04"><path d="${ridge(W,hy+30,13,7.7,8)}" style="fill:${near}" opacity=".82"/></g>
  </g>`}
 {let pr=0;const par=()=>{pr=0;const y=Math.min(scrollY,700);document.querySelectorAll("#arc .hl").forEach(g=>g.setAttribute("transform",`translate(0 ${(y*+g.dataset.p).toFixed(1)})`))};addEventListener("scroll",()=>{if(!pr){pr=1;requestAnimationFrame(par)}},{passive:true});new MutationObserver(par).observe($("arc"),{childList:true})}
+
+/* ---- graph: short labels, tap a dot / the sun / the moon for details ---- */
+let ARC=null,TIP=null;
+const SHORT={shmaG:"ק״ש",tfilaG:"תפילה",chatzos:"חצות",mg:"מנחה ג׳",mk:"מנחה ק׳",plag:"פלג",candles:"נרות",chanukah:"חנוכה",fastS:"צום",fastS2:"צום",fastE:"סוף צום",shkia:"שקיעה"};
+function arcLabels(){if(!ARC)return"";let o="",prev=null,flip=false;const mid=ARC.W/2;
+ ARC.dots.forEach((d,k)=>{flip=prev&&Math.hypot(d.x-prev.x,d.y-prev.y)<46?!flip:false;prev=d;const side=d.x<mid-36?-1:d.x>mid+36?1:0,lab=SHORT[d.z.id]||d.z.he;let lx,ly,an;
+  if(side===0){lx=d.x;ly=flip?d.y+24:d.y-14;an="middle"}else{let out=flip?-side:side;if(out>0&&d.x+12+lab.length*8>ARC.W-6)out=-1;if(out<0&&d.x-12-lab.length*8<6)out=1;lx=d.x+out*12;ly=d.y+(flip?14:-6);an=out<0?"end":"start"}
+  o+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${an}" font-family="Heebo,sans-serif" font-size="12.5" font-weight="700" fill="${d.z.sp?ARC.acc:ARC.ink}" fill-opacity="${d.z.sp?1:.78}" style="pointer-events:none">${esc(lab)}</text>`;
+  o+=`<circle class="hit" data-k="d${k}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="20" fill="transparent"><title>${esc(d.z.he)}</title></circle>`});
+ if(ARC.orb)o+=`<circle class="hit" data-k="orb" cx="${ARC.orb.x}" cy="${ARC.orb.y}" r="30" fill="transparent"><title>${ARC.orb.type==="sun"?"The sun":"The moon"}</title></circle>`;
+ return o+`<g id="arcTip"></g>`}
+const relT=ms=>{const m=Math.round(Math.abs(ms)/6e4),h=Math.floor(m/60),t=(h?h+" hr ":"")+(m%60||!h?m%60+" min":"").trim();return ms>=0?"in "+t:t+" ago"};
+function drawTip(){const g=$("arcTip");if(!g||!ARC)return;g.innerHTML="";if(!TIP)return;let x,y,l1,l2;const now=Date.now();
+ if(TIP==="orb"&&ARC.orb){x=ARC.orb.x;y=ARC.orb.y-(ARC.orb.type==="sun"?30:28);
+  if(ARC.orb.type==="sun"){l1="השמש";{const du=ms=>{const m=Math.round(ms/6e4),h=Math.floor(m/60);return(h?h+" hr ":"")+(m%60||!h?m%60+" min":"")};l2=`Up ${du(now-ARC.orb.sr).trim()} · sets in ${du(ARC.orb.ss-now).trim()}`}}
+  else{const mo=moonInfo(now);l1="הלבנה";l2=mo?`${mo.name} · ${mo.ill}% lit`:"Tonight's moon"}}
+ else if(TIP[0]==="d"){const d=ARC.dots[+TIP.slice(1)];if(!d){TIP=null;return}x=d.x;y=d.y-34;l1=d.z.he+(d.z.hn&&!/\d/.test(d.z.hn)?" "+d.z.hn:"");
+  l2=txt(d.z.t,d.z.r,L)+(same(sel,todayIn(L.tz))?" · "+relT(d.z.t-now):"")}
+ else{TIP=null;return}
+ g.innerHTML=`<rect rx="13" fill="var(--s3)" fill-opacity=".94" stroke="${ARC.ink}" stroke-opacity=".12"/><text text-anchor="middle" font-family="Heebo,sans-serif" font-size="15" font-weight="800" fill="${ARC.ink}" x="${x}" y="${y-18}">${esc(l1)}</text><text text-anchor="middle" font-size="12.5" font-weight="600" fill="${ARC.acc}" x="${x}" y="${y}">${esc(l2)}</text>`;
+ const tt=g.querySelectorAll("text"),b1=tt[0].getBBox(),b2=tt[1].getBBox(),w=Math.max(b1.width,b2.width)+26,h=b2.y+b2.height-b1.y+16;let rx=x-w/2;rx=Math.max(8,Math.min(ARC.W-w-8,rx));const dx=rx-(x-w/2);
+ tt.forEach(t=>t.setAttribute("x",x+dx));const r=g.querySelector("rect");let ry=b1.y-8;if(ry<4){const sh=4-ry;ry=4;tt.forEach(t=>t.setAttribute("y",+t.getAttribute("y")+sh))}r.setAttribute("x",rx);r.setAttribute("y",ry);r.setAttribute("width",w);r.setAttribute("height",h)}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
@@ -1141,7 +1166,7 @@ document.addEventListener("click",e=>{
  const wd=e.target.closest("[data-wd]");if(wd){wDay=+wd.dataset.wd;SCR=null;renderSheet();if(wd.classList.contains("d1"))$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
  const wm=e.target.closest("[data-wm]");if(wm){wMet=wm.dataset.wm;SCR=null;renderSheet();return}
  if(e.target.id==="wsX"||e.target.id==="wsheet"){closeW();return}
- if(e.target.closest("#sky")&&view==="vZ"&&WXF&&!e.target.closest("button")){openW(null);return}
+ {const hit=e.target.closest("#arc .hit");if(hit){TIP=TIP===hit.dataset.k?null:hit.dataset.k;drawTip();return}if(TIP&&e.target.closest("#sky")&&!e.target.closest("button")){TIP=null;drawTip()}}
 const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
 function setView(v){view=v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
  ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";document.body.dataset.v=v;const t={vZ:"MyZman",vW:"Week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
