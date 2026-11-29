@@ -423,6 +423,11 @@ html{background:#151a36}body{background:transparent}
 .skyHero .loc .wxb .go{font-size:inherit;line-height:1}
 
 .daytag{margin:0 4px 10px;text-align:center;font-size:16px;font-weight:700;color:var(--acc);letter-spacing:.01em}
+
+.wfig{touch-action:pan-y;cursor:crosshair;border-radius:12px}.wfig:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.whint{text-align:center;font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.wtime{color:var(--ink);font-weight:700}.wz{color:var(--acc);font-weight:700}
+.wbig b{transition:none}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -505,7 +510,7 @@ html{background:#151a36}body{background:transparent}
   <div class="wdays" id="wdays"></div><p class="wdate" id="wdate"></p>
   <div class="wmet" id="wmet" role="tablist" aria-label="Weather details"></div>
   <div class="wbig"><b id="wbig"></b><span id="wsub"></span></div>
-  <div class="wfig"><svg id="wchart" role="img" aria-label="Hourly chart with zmanim marked"></svg></div><div class="wicons" id="wicons"></div>
+  <div class="wfig" id="wfig" tabindex="0" aria-label="Hourly chart. Drag across it, or use the arrow keys, to see each hour."><svg id="wchart" role="img" aria-label="Hourly chart with zmanim marked"></svg></div><div class="wicons" id="wicons"></div><p class="whint">Drag across the chart to see each hour</p>
   <h4>Daily summary</h4><div class="card wtxt" id="wsum"></div>
   <h4 id="wabT"></h4><div class="card wtxt" id="wab"></div>
   </div>
@@ -904,7 +909,7 @@ function renderSheet(){if(!WXF)return;$("wBack").hidden=true;renderOv();const D=
  $("wlist").innerHTML=`<h4>10-day forecast</h4><div class="card d10">`+(()=>{const lo=Math.min(...D.temperature_2m_min),hi=Math.max(...D.temperature_2m_max);
   return D.time.map((t,i)=>{const d=dateAt(t*1e3+432e5),p=D.precipitation_probability_max[i]??0,l=(D.temperature_2m_min[i]-lo)/(hi-lo)*100,w=(D.temperature_2m_max[i]-D.temperature_2m_min[i])/(hi-lo)*100;
    return`<button class="d1" data-wd="${i}" data-det="${wMet}"><span class="dn">${same(d,T)?"Today":EDS[dow(d)]}<small class="he">${esc(hdate(d,1))}</small></span>${wi(D.weather_code[i])}<em>${p>=30?p+"%":""}</em><span class="lo">${deg(D.temperature_2m_min[i])}</span><span class="bar"><i style="left:${l.toFixed(1)}%;width:${Math.max(4,w).toFixed(1)}%"></i></span><span>${deg(D.temperature_2m_max[i])}</span></button>`}).join("")})()+`</div><p class="wsrc">Forecast from Open-Meteo · tap a tile to see its chart</p>`}
-function drawW(M,ix,a,dd,isT){const s=$("wchart"),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;const H=WXF.h,pl=6,pr=46,pt=40,pb=24,cw=W-pl-pr,ch=Hh-pt-pb;
+function drawW(M,ix,a,dd,isT){const s=$("wchart"),W=s.clientWidth,Hh=s.clientHeight;if(!W)return;CHW=null;const H=WXF.h,pl=6,pr=46,pt=40,pb=24,cw=W-pl-pr,ch=Hh-pt-pb;
  const all=M.s.flatMap(x=>x.v).filter(x=>x!=null);let lo=M.min??Math.min(...all),hi=M.max??Math.max(...all);if(M.min==null||M.max==null){const pad=(hi-lo||1)*.15;if(M.min==null)lo-=pad;if(M.max==null)hi+=pad}
  const X=t=>pl+(t-a)/(24*36e5)*cw,Y=v=>pt+ch-(v-lo)/(hi-lo||1)*ch,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim(),f=M.fmt||(x=>Math.round(x));
  let o="";for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);o+=`<line x1="${pl}" x2="${pl+cw}" y1="${y}" y2="${y}" stroke="${ink}" stroke-opacity=".1"/><text x="${pl+cw+8}" y="${y+4}" font-size="12" fill="${ink}" fill-opacity=".55">${f(v)}${M.unit}</text>`}
@@ -919,7 +924,7 @@ function drawW(M,ix,a,dd,isT){const s=$("wchart"),W=s.clientWidth,Hh=s.clientHei
   if(si===0)o+=`<path d="${d}L${pts[pts.length-1][0]} ${pt+ch}L${pts[0][0]} ${pt+ch}Z" fill="${acc}" fill-opacity=".14"/>`;
   o+=`<path d="${d}" fill="none" stroke="${si?ink:acc}" stroke-opacity="${si?.5:1}" stroke-width="${si?2:3}" ${se.dash?'stroke-dasharray="5 5"':""} stroke-linejoin="round" stroke-linecap="round"/>`});
  if(isT){const now=Date.now(),x=X(now),i=hI(now),v=i>=0?M.s[0].v[ix.indexOf(i)]:null;o+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+ch}" stroke="${ink}" stroke-opacity=".35"/>`;if(v!=null&&!M.s[0].bar)o+=`<circle cx="${x}" cy="${Y(v)}" r="6" fill="${acc}" stroke="var(--s3)" stroke-width="2.5"/>`}
- s.innerHTML=o}
+ CHW={M,ix,a,X,Y,pt,ch,pl,cw,dd,acc,ink,lo,hi};s.innerHTML=o+'<g id="scrubG"></g>';if(SCR!=null)scrubAt(SCR)}
 
 /* ---- full-screen animated sky: stars, shooting stars, layered clouds, rain, snow, fog ---- */
 const BG={w:0,h:0,stars:[],clouds:[],fogs:[],drops:[],shoot:null,type:"",last:0,raf:0,still:matchMedia("(prefers-reduced-motion: reduce)").matches,key:""};
@@ -1048,6 +1053,38 @@ function syncLock(){const open=["sheet","lsheet","csheet","wsheet"].some(id=>$(i
  if(open&&!locked){locked=true;lockY=scrollY;Object.assign(b,{position:"fixed",top:-lockY+"px",left:"0",right:"0",width:"100%"})}
  else if(!open&&locked){locked=false;Object.assign(b,{position:"",top:"",left:"",right:"",width:""});scrollTo(0,lockY)}}
 new MutationObserver(syncLock).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
+
+/* ---- scrub through any chart: drag, hover or arrow keys ---- */
+let CHW=null,SCR=null;
+const CMP=d=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(((d%360)+360)%360/22.5)%16];
+function hourAt(met,i){const H=WXF.h,imp=WXF.imp,r=Math.round,t=H.time[i]*1e3,w=imp?"mph":"km/h";
+ if(met==="cond")return[deg(H.temperature_2m[i]),`${WXK(H.weather_code[i])[1]} · feels like ${deg(H.apparent_temperature[i])}`];
+ if(met==="precip"){const a=H.precipitation[i]||0;return[(H.precipitation_probability[i]??0)+"%",`Chance of precipitation · ${imp?a.toFixed(2)+" in":a.toFixed(1)+" mm"}`]}
+ if(met==="wind")return[`${r(H.wind_speed_10m[i])} ${w}`,`Gusts ${r(H.wind_gusts_10m[i])} ${w} · from the ${CMP(H.wind_direction_10m[i])}`];
+ if(met==="hum")return[r(H.relative_humidity_2m[i])+"%",`Dew point ${deg(H.dew_point_2m[i])}`];
+ if(met==="uv"){const u=H.uv_index[i]??0;return[String(r(u)),u<3?"Low":u<6?"Moderate":u<8?"High":u<11?"Very high":"Extreme"]}
+ if(met==="vis"){const v=H.visibility[i]/(imp?1609.34:1000),m=imp?v:v/1.609;return[`${v<10?v.toFixed(1):r(v)} ${imp?"mi":"km"}`,m>=10?"Perfectly clear":m>=5?"Clear":m>=2?"Fairly clear":m>=.6?"Hazy":"Foggy"]}
+ const p=imp?H.pressure_msl[i]*.02953:H.pressure_msl[i],p0=imp?(H.pressure_msl[Math.max(0,i-3)]*.02953):H.pressure_msl[Math.max(0,i-3)],d=p-p0;
+ return[imp?p.toFixed(2)+" inHg":r(p)+" hPa",d>(imp?.02:.6)?"Rising":d<-(imp?.02:.6)?"Falling":"Steady"]}
+function scrubAt(k){const C=CHW;if(!C)return;k=Math.max(0,Math.min(C.ix.length-1,k));SCR=k;const i=C.ix[k],t=WXF.h.time[i]*1e3,x=C.X(t),se=C.M.s[0],v=se.v[k];
+ const z=zmanim(C.dd,L).filter(q=>PIN[q.id]&&Math.abs(q.t-t)<=30*6e4).sort((p,q)=>Math.abs(p.t-t)-Math.abs(q.t-t))[0],[big,sub]=hourAt(wMet,i);
+ let g=`<line x1="${x}" x2="${x}" y1="${C.pt-2}" y2="${C.pt+C.ch}" stroke="${C.ink}" stroke-width="1.5"/>`;
+ if(v!=null&&!se.bar)g+=`<circle cx="${x}" cy="${C.Y(v)}" r="7" fill="${C.acc}" stroke="var(--s3)" stroke-width="3"/>`;
+ if(v!=null&&se.bar)g+=`<rect x="${x-1}" y="${C.Y(v)-1}" width="${Math.max(5,C.cw/24*.56)+2}" height="${C.pt+C.ch-C.Y(v)+1}" rx="2" fill="none" stroke="${C.ink}" stroke-width="1.5"/>`;
+ const lab=fH(t),lw=lab.length*7+16,lx=Math.max(C.pl,Math.min(C.pl+C.cw-lw,x-lw/2));
+ g+=`<rect x="${lx}" y="${C.pt+C.ch+4}" width="${lw}" height="20" rx="10" fill="${C.ink}"/><text x="${lx+lw/2}" y="${C.pt+C.ch+18}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--s3)">${lab}</text>`;
+ const G=$("scrubG");if(G)G.innerHTML=g;
+ $("wbig").textContent=big;$("wsub").innerHTML=`<span class="wtime">${esc(fH(t))}</span> · ${esc(sub)}${z?` · <span class="he wz" dir="rtl">${esc(z.end?"מוצאי":z.he)} ${esc(txt(z.t,z.r,L))}</span>`:""}`}
+function scrubEnd(){SCR=null;const G=$("scrubG");if(G)G.innerHTML="";if(CHW){$("wbig").textContent=CHW.M.big;$("wsub").textContent=CHW.M.sub}}
+{const f=$("wfig");const at=e=>{const C=CHW;if(!C)return;const r=$("wchart").getBoundingClientRect(),x=e.clientX-r.left,t=C.a+(x-C.pl)/C.cw*24*36e5;
+  let best=0,bd=1e18;C.ix.forEach((i,k)=>{const d=Math.abs(WXF.h.time[i]*1e3-t);if(d<bd){bd=d;best=k}});scrubAt(best)};
+ let down=false;
+ f.addEventListener("pointerdown",e=>{down=true;at(e)});
+ f.addEventListener("pointermove",e=>{if(down||e.pointerType==="mouse")at(e)});
+ ["pointerup","pointercancel"].forEach(n=>f.addEventListener(n,e=>{down=false;if(e.pointerType!=="mouse")scrubEnd()}));
+ f.addEventListener("pointerleave",()=>{down=false;scrubEnd()});
+ f.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();scrubAt((SCR==null?(CHW?Math.max(0,CHW.ix.indexOf(hI(Date.now()))):0):SCR)+(e.key==="ArrowRight"?1:-1))}else if(e.key==="Escape"&&SCR!=null){e.stopPropagation();scrubEnd()}});
+ f.addEventListener("blur",scrubEnd)}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
@@ -1057,10 +1094,10 @@ $("dpick").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y)
 document.addEventListener("keydown",e=>{if($("wsheet").classList.contains("open")){if(e.key==="Escape")closeW();return}if(e.target.id==="hstrip"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openW(sel);return}if($("sheet").classList.contains("open")){if(e.key==="Escape")closeS();return}if($("lsheet").classList.contains("open")){if(e.key==="Escape")closeL();return}if($("csheet").classList.contains("open")){if(e.key==="Escape")closeC();return}if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
 document.addEventListener("click",e=>{
  if(e.target.closest("#wxBtn")||e.target.closest("#hstrip")){openW(e.target.closest("#hstrip")?sel:null);return}
- const dt=e.target.closest("[data-det]");if(dt){if(dt.dataset.wd!=null)wDay=+dt.dataset.wd;else{const k=dI(todayIn(L.tz));wDay=k<0?0:k}wMet=dt.dataset.det;renderSheet();$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
+ const dt=e.target.closest("[data-det]");if(dt){if(dt.dataset.wd!=null)wDay=+dt.dataset.wd;else{const k=dI(todayIn(L.tz));wDay=k<0?0:k}wMet=dt.dataset.det;SCR=null;renderSheet();$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
  if(e.target.closest("#wBack")){wView="ov";renderSheet();$("wpanel").scrollTo(0,0);return}
- const wd=e.target.closest("[data-wd]");if(wd){wDay=+wd.dataset.wd;renderSheet();if(wd.classList.contains("d1"))$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
- const wm=e.target.closest("[data-wm]");if(wm){wMet=wm.dataset.wm;renderSheet();return}
+ const wd=e.target.closest("[data-wd]");if(wd){wDay=+wd.dataset.wd;SCR=null;renderSheet();if(wd.classList.contains("d1"))$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
+ const wm=e.target.closest("[data-wm]");if(wm){wMet=wm.dataset.wm;SCR=null;renderSheet();return}
  if(e.target.id==="wsX"||e.target.id==="wsheet"){closeW();return}
  if(e.target.closest("#sky")&&view==="vZ"&&WXF&&!e.target.closest("button")){openW(null);return}
 const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
