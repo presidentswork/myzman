@@ -454,6 +454,15 @@ html{background:#151a36}body{background:transparent}
 @keyframes mist{from{transform:translateX(-14%)}to{transform:translateX(34%)}}
 @media(prefers-reduced-motion:reduce){#arc .mist{animation:none}}
 #arc .hit{cursor:pointer;-webkit-tap-highlight-color:transparent}.sky{cursor:default}
+
+/* Shabbos card: name | weather | time on a fixed grid */
+.shab .srow{display:grid;grid-template-columns:minmax(0,1fr) 72px 104px;align-items:center;column-gap:10px;padding-top:10px}
+.shab .srow>.he{min-width:0}
+.shab .srow .swx{justify-self:center;margin:0!important;font-size:14px;white-space:nowrap}
+.shab .srow time{direction:ltr;justify-self:end;display:grid;grid-template-columns:auto 38px;align-items:baseline;column-gap:6px;gap:6px}
+.shab .srow time small{order:2;text-align:left}
+.shab .srow.sday{grid-template-columns:minmax(0,1fr) auto;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,236,218,.14)}
+.shab .srow.sday .swx{justify-self:end}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -733,7 +742,7 @@ function spanTitle(sp){const names=[];let par="";for(let D=sp.s;diff(D,sp.e)<=0;
  return names.length?names.join(" · "):"שבת "+(par||"קודש")}
 function renderShab(T){const sp=span(sel);if(!sp){$("shab").hidden=true;return}$("shab").hidden=false;
  const rows=[];for(let D=sp.s;diff(D,sp.e)<=0;D=addD(D,1)){const z=zmanim(D,L),day=EDS[dow(D)];
-  z.filter(x=>x.id==="candles"||x.end||x.id==="chanukah").forEach(x=>rows.push(`<div class="srow" dir="rtl"><span class="he">${esc(x.he)}${x.hn&&(x.end||x.id==="chanukah")?`<small>${esc(x.hn)}</small>`:""}</span>${WXF?swAt(x.t):""}<time><small>${day}</small>${fmt(x.t,x.r,L)}</time></div>`))}
+  z.filter(x=>x.id==="candles"||x.end||x.id==="chanukah").forEach(x=>rows.push(`<div class="srow" dir="rtl"><span class="he">${esc(x.he)}${x.hn&&(x.end||x.id==="chanukah")?`<small>${esc(x.hn)}</small>`:""}</span>${(WXF&&swAt(x.t))||'<span class="swx"></span>'}<time><small>${day}</small>${fmt(x.t,x.r,L)}</time></div>`))}
  const sw=shabWx(sp);
  const range=same(sp.s,sp.e)?gdate(sp.s,{weekday:"short",month:"short",day:"numeric"}):gdate(sp.s,{month:"short",day:"numeric"})+" – "+gdate(sp.e,{month:"short",day:"numeric"});
  $("shab").innerHTML=`<div class="t" dir="rtl"><span class="he">${esc(spanTitle(sp))}</span><small dir="ltr">${range}</small></div>`+rows.join("")+sw.day+sw.notes}
