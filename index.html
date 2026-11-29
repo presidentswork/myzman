@@ -477,8 +477,9 @@ html{background:#151a36}body{background:transparent}
 .tgrow input:focus-visible+.tgl::after{outline:2px solid var(--acc);outline-offset:2px}
 
 /* ---- live direction compass ---- */
-body[data-v=vD] #arc,body[data-v=vD] .sky .axis,body[data-v=vW] #arc,body[data-v=vW] .sky .axis{display:none}
-body[data-v=vD] .sky,body[data-v=vW] .sky{height:200px}
+body:not([data-v=vZ]) #arc,body:not([data-v=vZ]) .sky .axis{display:none}
+body:not([data-v=vZ]) .sky{height:calc(150px + env(safe-area-inset-top))}
+body:not([data-v=vZ]) #dateBox{margin-top:8px}
 .dir{text-align:center;padding:20px 18px 18px}
 .dstat{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.01em;min-height:34px}
 .dstat .ok{color:var(--acc);font-size:clamp(18px,5.6vw,26px);white-space:nowrap}
@@ -1245,7 +1246,7 @@ document.addEventListener("click",e=>{
  {const hit=e.target.closest("#arc .hit");if(hit){TIP=TIP===hit.dataset.k?null:hit.dataset.k;drawTip();return}if(TIP&&e.target.closest("#sky")&&!e.target.closest("button")){TIP=null;drawTip()}}
 const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
 function setView(v){view=v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
- ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";document.body.dataset.v=v;const t={vZ:"MyZman",vW:"Week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
+ ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";document.body.dataset.v=v;const t={vZ:"MyZman",vW:"This week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("moreBtn").onclick=()=>{upN+=40;render()};
 new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("sentinel"));
