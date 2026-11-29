@@ -647,6 +647,10 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 .hh b{font-size:15px;line-height:1.15}
 .hh em{margin-top:-2px!important;line-height:1}
 .tl .row time{font-size:20px!important}.tl .row time .s{font-size:.62em;opacity:.7}
+
+.gpsb{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 8px 10px 14px;border-radius:18px;background:var(--accbg);font-size:13.5px;line-height:1.35}
+.gpsb span{flex:1}.gpsb button{font-weight:700;color:var(--acc);padding:8px 10px;border-radius:12px;min-height:40px;white-space:nowrap}
+.gpsb .gx{color:var(--mut);font-size:22px;padding:4px 8px}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -681,6 +685,7 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
       <button class="ar" id="next" aria-label="Next day">&#8250;</button>
       <input type="date" id="dpick" aria-hidden="true" tabindex="-1">
     </div>
+    <div class="gpsb" id="gpsB" hidden><span>Use your exact location for zmanim accurate to your street</span><button id="gpsYes">Use location</button><button class="gx" id="gpsNo" aria-label="Dismiss">&times;</button></div>
     <div class="stripw"><button class="sarr" id="sPrev" aria-label="Earlier days">&#8249;</button><div class="strip" id="strip" aria-label="Days"></div><button class="sarr" id="sNext" aria-label="Later days">&#8250;</button></div>
   </div>
   <div id="vZside">
@@ -777,6 +782,7 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5.4.0/dist/bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kosher-zmanim@0.9.0/dist/kosher-zmanim.min.js"></script>
 <script>
 {
 const R=Math.PI/180,$=id=>document.getElementById(id);
@@ -832,12 +838,18 @@ function info(D,L){const k=key(D)+(L.il?"i":"d");if(IC.has(k))return IC.get(k);l
  const descs=evs.map(e=>e.getDesc()),names=evs.map(e=>e.render("he-x-NoNikud").replace(/^חנוכה: /,"חנוכה · "));
  const o={evs,fl,descs,names,omer,par,has:d=>descs.some(x=>x.startsWith(d))};IC.set(k,o);return o}
 
+/* ---- zmanim engine: KosherJava (kosher-zmanim 0.9.0), refraction tuned to MyZmanim; built-in NOAA formulas as backup ---- */
+const KZ=window.KosherZmanim,KC=new Map();let ENGINE=KZ?"KosherJava":"built-in";
+function kzCal(D,L){const k=L.lat+","+L.lon+L.tz+key(D);if(KC.has(k))return KC.get(k);let c=null;
+ try{c=new KZ.ComplexZmanimCalendar(new KZ.GeoLocation(L.name,L.lat,L.lon,0,L.tz));c.getAstronomicalCalculator().setRefraction(34.7/60);c.setDate(KZ.DateTime.fromObject({year:D.y,month:D.m,day:D.d},{zone:L.tz}))}catch(e){c=null;ENGINE="built-in"}
+ if(KC.size>4000)KC.clear();KC.set(k,c);return c}
 function zmanim(D,L){
- const sr=ev(D,L,90.845,1),ss=ev(D,L,90.845,0),al=ev(D,L,106.1,1),t16=ev(D,L,106.1,0),sh=(ss-sr)/12,mg=(t16-al)/12,ch=(sr+ss)/2,w=dow(D),cm=+(S.cand||L.cand),tz=ev(D,L,98.515,0),I=info(D,L);
+ const kc=KZ&&kzCal(D,L),ms=x=>x&&x.toMillis?x.toMillis():NaN,E=(zen,rise)=>kc?ms(rise?kc.getSunriseOffsetByDegrees(zen):kc.getSunsetOffsetByDegrees(zen)):ev(D,L,zen,rise);
+ const sr=kc?ms(kc.getSeaLevelSunrise()):ev(D,L,90.845,1),ss=kc?ms(kc.getSeaLevelSunset()):ev(D,L,90.845,0),al=E(106.1,1),t16=E(106.1,0),sh=(ss-sr)/12,mg=(t16-al)/12,ch=(sr+ss)/2,w=dow(D),cm=+(S.cand||L.cand),tz=E(98.515,0),I=info(D,L);
  const Z=(id,he,hn,en,m,t,r,sec,sp)=>({id,he,hn,en,m,t,r,sec,sp});
  const z=[
   Z("alos","עלות השחר","","Dawn","72 minutes as 16.1°",al,1,"am"),
-  Z("mishey","זמן ציצית ותפילין","","Earliest talis & tefillin","Sun 10.2° below horizon",ev(D,L,100.2,1),1,"am"),
+  Z("mishey","זמן ציצית ותפילין","","Earliest talis & tefillin","Sun 10.2° below horizon",E(100.2,1),1,"am"),
   Z("netz","הנץ החמה","","Sunrise","Level region at sea level",sr,1,"am"),
   Z("shmaM","סוף זמן ק״ש","מג״א","Latest Shema · Magen Avraham","72 minutes as 16.1°",al+3*mg,-1,"am"),
   Z("shmaG","סוף זמן ק״ש","גר״א","Latest Shema · Gra & Baal HaTanya","",sr+3*sh,-1,"am"),
@@ -929,7 +941,7 @@ function render(){
   return pre+`<div class="row${past?" past":""}${nx?" next":""}${x.sp?" sp":""}" dir="rtl"><span class="rl"><i></i></span><span class="nm he">${esc(x.he)}${x.hn?`<small>${esc(x.hn)}</small>`:""}<span class="en" dir="ltr">${esc(x.en)}${x.m?" · "+esc(x.m):""}</span>${x.wn?`<span class="wn ${x.wc}" dir="ltr">${esc(x.wn)}</span>`:""}</span>${nx?'<span class="nx">הבא</span>':"<span></span>"}<time>${fmtS(x.t,L)}</time></div>`};
  $("am").innerHTML='<div class="sec he'+(isT&&Z[0].t<=now?' past':'')+'" dir="rtl"><span class="rl"></span><span>בוקר</span></div>'+ZZ.map(row).join("")+(nowDone?"":nowLn());
  if(view==="vW")renderWeek(T);if(view==="vU")renderUp(T);if(view==="vD"){drawCompass();renderKotel()}
- $("note").innerHTML=`${esc(L.name)} · ${L.lat.toFixed(4)}, ${L.lon.toFixed(4)} · sea level${L.il?" · Israel calendar":" · Diaspora calendar"}<br>Sunrise and sunset assume a clear horizon. Don't rely on a zman to the last moment.${HC?"":"<br>Holiday calendar didn't load, so only Shabbos is shown."}`;
+ $("note").innerHTML=`${esc(L.name)} · ${L.lat.toFixed(4)}, ${L.lon.toFixed(4)} · sea level${L.il?" · Israel calendar":" · Diaspora calendar"}<br>Sunrise and sunset assume a clear horizon. Don't rely on a zman to the last moment.${HC?"":"<br>Holiday calendar didn't load, so only Shabbos is shown."}<br>Zmanim calculated with ${ENGINE==="KosherJava"?"the KosherJava zmanim library":"built-in NOAA formulas"}.`;
  const hr=+new Intl.DateTimeFormat("en-US",{timeZone:L.tz,hour:"numeric",hour12:false}).format(new Date())%12,mi=new Date().getMinutes(),a=(hr+mi/60)*30*R;
  
 }
@@ -1421,6 +1433,11 @@ function kotelPlay(){const v=$("kVid");if(KSRC>=KSOURCES.length){kotelFail();ret
    clearTimeout(kotelPlay.t);kotelPlay.t=setTimeout(()=>{try{const st=KPLAYER&&KPLAYER.getPlayerState&&KPLAYER.getPlayerState();if(st!==1&&st!==3){KSRC++;kotelPlay()}}catch(x){}},14000)}catch(e){kotelFail()}};
  if(window.YT&&YT.Player)make();else{(window.__ytq=window.__ytq||[]).push(make);if(!window.__ytl){window.__ytl=1;window.onYouTubeIframeAPIReady=()=>{(window.__ytq||[]).forEach(f=>f());window.__ytq=[]};
   const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>kotelFail();document.head.appendChild(sc)}}}
+/* ---- exact location: use it silently if already allowed, otherwise offer it once ---- */
+{const allowed=()=>navigator.permissions&&navigator.permissions.query({name:"geolocation"}).then(r=>r.state).catch(()=>"prompt");
+ const show=()=>{$("gpsB").hidden=!(!S.place&&!S.gpsNo&&navigator.geolocation)};
+ $("gpsYes").onclick=()=>{$("gpsB").hidden=true;$("lgps").click()};$("gpsNo").onclick=()=>{S.gpsNo=1;save();$("gpsB").hidden=true};
+ if(navigator.geolocation&&!S.place)Promise.resolve(allowed()).then(st=>{if(st==="granted")$("lgps").click();else show()})}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
