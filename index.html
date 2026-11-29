@@ -343,11 +343,7 @@ html{background:#151a36}body{background:transparent}
 #bg canvas{position:absolute;inset:0;width:100%;height:100%}
 #bg .haze,#bg .flash{position:absolute;inset:0}
 .card,.hstrip,.date{backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
-body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidden}
-.wsheet{background:transparent;align-items:stretch!important}
-.wpanel{width:100%!important;max-width:none!important;height:100%;max-height:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:calc(10px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))!important}
 .wwrap{max-width:640px;margin:0 auto}
-.whead{position:sticky;top:0;z-index:2}
 .whero{text-align:center;margin:4px 0 20px;text-shadow:0 1px 12px rgba(0,0,0,.12)}
 .wloc{margin:0;font-size:30px;font-weight:600;letter-spacing:-.01em}
 .wnow{display:block;font-size:84px;font-weight:300;line-height:1;letter-spacing:-.04em;margin:2px 0 2px 18px}
@@ -406,6 +402,19 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
 .sheet{overscroll-behavior:contain;touch-action:pan-y}
 .sheet .panel,.wpanel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet .panel{max-height:90vh;max-height:90dvh;overflow-y:auto}
+
+/* ---- v16: weather is a pop-up again, details at the bottom ---- */
+.wsheet{background:rgba(8,6,20,.22);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.wpanel{position:relative;background:color-mix(in srgb,var(--s3) 82%,transparent);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
+ border:1px solid rgba(255,255,255,.28);border-bottom:0;border-radius:34px 34px 0 0;box-shadow:0 -12px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4);padding-top:24px}
+.dark .wpanel{background:color-mix(in srgb,var(--s3) 78%,transparent);border-color:rgba(255,255,255,.14)}
+.wpanel::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--ink);opacity:.25}
+@media(min-width:700px){.wpanel{border-radius:34px;border-bottom:1px solid rgba(255,255,255,.28)}}
+.whead .cb{box-shadow:none;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wsec{font-size:17px;margin:28px 2px 6px!important}
+.wnowl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 2px 14px;font-size:15px;color:var(--mut)}.wnowl b{font-size:22px;color:var(--ink);font-weight:600}.wnowl .wi{width:22px;height:22px;color:var(--ink)}
+.wgrid .wtile{background:var(--card2)}.dark .wgrid .wtile{background:rgba(255,255,255,.08)}
+.wgrid .wtile:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -484,7 +493,7 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
 
 <div class="wsheet" id="wsheet" role="dialog" aria-modal="true" aria-label="Weather"><div class="wpanel" id="wpanel"><div class="wwrap">
   <div class="whead"><button class="cb" id="wBack" aria-label="Back to the weather overview" hidden style="position:absolute;left:0;top:0;font-size:26px">&#8249;</button><b id="wsT"></b><button class="cb" id="wsX" aria-label="Close" style="font-size:26px">&times;</button></div>
-  <div id="wov"></div><div id="wdet">
+  <div id="wdet">
   <div class="wdays" id="wdays"></div><p class="wdate" id="wdate"></p>
   <div class="wmet" id="wmet" role="tablist" aria-label="Weather details"></div>
   <div class="wbig"><b id="wbig"></b><span id="wsub"></span></div>
@@ -492,8 +501,9 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
   <div id="wlist"></div>
   <h4>Daily summary</h4><div class="card wtxt" id="wsum"></div>
   <h4 id="wabT"></h4><div class="card wtxt" id="wab"></div>
-  <p class="wsrc">Forecast from Open-Meteo</p>
-</div></div></div></div>
+  </div>
+  <div id="wov"></div>
+</div></div></div>
 <div class="sheet" id="csheet" role="dialog" aria-modal="true" aria-labelledby="cT">
   <div class="panel cpanel">
     <h4 id="cT">Choose a date <button id="cX" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
@@ -838,9 +848,9 @@ const MI={cond:'<path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 5.8 11.6 3.2 3.2 0 0 
  vis:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',pres:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4M7 15h.01M12 6.5v1M17 15h.01"/>'};
 const MN={cond:"Conditions",precip:"Precipitation",wind:"Wind",hum:"Humidity",uv:"UV index",vis:"Visibility",pres:"Pressure"};
 const mic=k=>`<svg class="wi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MI[k]}</svg>`;
-function openW(D,met){if(!WXF){toastMsg("Weather isn't available right now");return}const T=todayIn(L.tz),i=dI(D||sel);wDay=i<0?0:i;wView=met||(D&&!same(D,T)&&i>=0)?"det":"ov";if(met)wMet=met;
- $("wsheet").classList.add("open");document.body.classList.add("wopen");renderSheet();$("wpanel").scrollTo(0,0);$("wsX").focus()}
-function closeW(){$("wsheet").classList.remove("open");document.body.classList.remove("wopen")}
+function openW(D,met){if(!WXF){toastMsg("Weather isn't available right now");return}const T=todayIn(L.tz),i=dI(D||sel);wDay=i<0?0:i;if(met)wMet=met;
+ $("wsheet").classList.add("open");renderSheet();$("wpanel").scrollTo(0,0);$("wsX").focus()}
+function closeW(){$("wsheet").classList.remove("open")}
 function toastMsg(m){const l=$("locLine");l.dataset.msg=m}
 const C8=d=>["north","north-east","east","south-east","south","south-west","west","north-west"][Math.round(((d%360)+360)%360/45)%8];
 function metric(k,ix){const H=WXF.h,imp=WXF.imp,v=key=>ix.map(i=>H[key][i]),mn=a=>Math.min(...a.filter(x=>x!=null)),mx=a=>Math.max(...a.filter(x=>x!=null)),r=Math.round;
@@ -873,7 +883,7 @@ function metric(k,ix){const H=WXF.h,imp=WXF.imp,v=key=>ix.map(i=>H[key][i]),mn=a
  return{big:`${fx(p[0])} ${U}`,sub:tr,s:[{v:p}],unit:"",fmt:fx,
   sum:`Pressure is ${tr.toLowerCase()}, from ${fx(p[0])} to ${fx(p[p.length-1])} ${U}. ${tr==="Falling"?"Falling pressure often comes before unsettled weather.":tr==="Rising"?"Rising pressure usually means clearing, settled weather.":""}`,
   ab:"Air pressure at sea level. Quick changes in pressure are a good sign that the weather is about to change."}}
-function renderSheet(){if(!WXF)return;const ov=wView==="ov";$("wov").hidden=!ov;$("wdet").hidden=ov;$("wBack").hidden=ov;if(ov){$("wsT").innerHTML="";renderOv();return}const D=WXF.d,H=WXF.h;wDay=Math.min(wDay,D.time.length-1);const dd=dateAt(D.time[wDay]*1e3+432e5),T=todayIn(L.tz);
+function renderSheet(){if(!WXF)return;$("wBack").hidden=true;renderOv();const D=WXF.d,H=WXF.h;wDay=Math.min(wDay,D.time.length-1);const dd=dateAt(D.time[wDay]*1e3+432e5),T=todayIn(L.tz);
  $("wsT").innerHTML=mic(wMet)+esc(MN[wMet]);
  $("wdays").innerHTML=D.time.map((t,i)=>{const d=dateAt(t*1e3+432e5);return`<button data-wd="${i}" aria-current="${i===wDay}" aria-label="${gdate(d,{weekday:"long",month:"long",day:"numeric"})}"><small>${EDS[dow(d)][0]}</small><b>${d.d}</b><small class="he">${esc(hdate(d,1).split(" ")[0])}</small></button>`}).join("");
  {const c=$("wdays").querySelector("[aria-current=true]");if(c)$("wdays").scrollLeft=c.offsetLeft-$("wdays").clientWidth/2+c.clientWidth/2}
@@ -953,11 +963,7 @@ function moonSvg(k,sz){const r=sz/2-2,off=k<=.5?-4*r*k:4*r*(1-k);return`<svg vie
 function renderOv(){if(!WXF)return;const H=WXF.h,D=WXF.d,now=Date.now(),i=Math.max(0,hI(now)),T=todayIn(L.tz),di=Math.max(0,dI(T)),imp=WXF.imp,cur=WXF.cur||{},r=Math.round;
  const t=cur.temperature_2m??H.temperature_2m[i],f=H.apparent_temperature[i],wind=H.wind_speed_10m[i],gust=H.wind_gusts_10m[i],wd=H.wind_direction_10m[i],uv=H.uv_index[i]??0,hum=H.relative_humidity_2m[i],dp=H.dew_point_2m[i],vis=H.visibility[i],pr=H.pressure_msl[i],pr3=H.pressure_msl[Math.max(0,i-3)];
  const wU=imp?"mph":"km/h",tl=(k,l)=>`<span class="wtl">${mic(k)}${l}</span>`,nc=nowcast();
- let h=`<div class="whero"><p class="wloc">${esc(L.name)}</p><b class="wnow">${deg(t)}</b><p class="wcond">${esc(WX?WX.label:WXK(H.weather_code[i])[1])}${nc?" · "+esc(nc):""}</p><p class="whl">H:${deg(D.temperature_2m_max[di])}  L:${deg(D.temperature_2m_min[di])}</p></div>`;
- h+=`<div class="wcard">${tl("cond","Hourly forecast with zmanim")}${stripHTML([...zmanim(T,L),...zmanim(addD(T,1),L)],Math.floor(now/36e5)*36e5,1)}</div>`;
- const lo=Math.min(...D.temperature_2m_min),hi=Math.max(...D.temperature_2m_max);
- h+=`<div class="wcard">${tl("cond","10-day forecast")}`+D.time.map((tt,k)=>{const d=dateAt(tt*1e3+432e5),p=D.precipitation_probability_max[k]??0,l=(D.temperature_2m_min[k]-lo)/(hi-lo||1)*100,w=(D.temperature_2m_max[k]-D.temperature_2m_min[k])/(hi-lo||1)*100;
-  return`<button class="d1" data-wd="${k}" data-det="cond"><span class="dn">${same(d,T)?"Today":EDS[dow(d)]}<small class="he">${esc(hdate(d,1))}</small></span>${wi(D.weather_code[k])}<em>${p>=30?p+"%":""}</em><span class="lo">${deg(D.temperature_2m_min[k])}</span><span class="bar"><i style="left:${l.toFixed(1)}%;width:${Math.max(4,w).toFixed(1)}%"></i></span><span>${deg(D.temperature_2m_max[k])}</span></button>`}).join("")+`</div>`;
+ let h=`<h4 class="wsec">Right now · ${esc(L.name)}</h4><p class="wnowl">${wi(H.weather_code[i],H.is_day[i])}<b>${deg(t)}</b> ${esc(WX?WX.label:WXK(H.weather_code[i])[1])}${nc?" · "+esc(nc):""} · H:${deg(D.temperature_2m_max[di])} L:${deg(D.temperature_2m_min[di])}</p>`;
  // tiles
  const fd=f-t,fdesc=Math.abs(fd)<3?"Similar to the actual temperature.":fd<0?(wind>=(imp?8:13)?"Wind is making it feel colder.":"Damp air is making it feel colder."):"Humidity is making it feel warmer.";
  let rest=0,restT=now;for(let k=i;k<H.time.length&&H.time[k]*1e3<D.time[di]*1e3+864e5;k++)if((H.uv_index[k]??0)>rest){rest=H.uv_index[k];restT=H.time[k]*1e3}
@@ -982,7 +988,7 @@ function renderOv(){if(!WXF)return;const H=WXF.h,D=WXF.d,now=Date.now(),i=Math.m
  <button class="wtile" data-det="hum">${tl("hum","Humidity")}<span class="wtv">${r(hum)}%</span><span class="wtd">The dew point is ${deg(dp)} right now.</span></button>
  ${mo?`<div class="wtile w2 wmoon">${tl("hum",mo.name).replace(MI.hum,'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>')}<span class="wrows"><span><b>Illumination</b>${mo.ill}%</span><span><b>Next full moon</b>${mo.full<1?"Tonight":mo.full+" days"}</span><span><b>Kiddush Levana</b>${esc(mo.kl)}</span><span><b>Next molad</b>${gdate(dateAt(mo.molad),{weekday:"short",month:"short",day:"numeric"})}</span></span>${moonSvg(mo.k,110)}</div>`:""}
  <button class="wtile" data-det="pres">${tl("pres","Pressure")}<svg class="wgauge" viewBox="0 0 120 100" aria-hidden="true">${Array.from({length:41},(_,k)=>{const a=(-135+k*270/40)*R,on=Math.abs(k/40-pa)<.03;return`<line x1="${60+44*Math.sin(a)}" y1="${56-44*Math.cos(a)}" x2="${60+(on?30:37)*Math.sin(a)}" y2="${56-(on?30:37)*Math.cos(a)}" stroke="currentColor" stroke-width="${on?3:1.4}" stroke-opacity="${on?1:.35}" stroke-linecap="round"/>`}).join("")}<text x="60" y="52" text-anchor="middle" font-size="12" fill="currentColor">${trend}</text><text x="60" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">${imp?pv.toFixed(2):r(pv)}</text><text x="60" y="81" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".75">${imp?"inHg":"hPa"}</text><text x="26" y="98" font-size="9" fill="currentColor" fill-opacity=".75">Low</text><text x="80" y="98" font-size="9" fill="currentColor" fill-opacity=".75">High</text></svg></button>
- </div><p class="wsrc">Forecast from Open-Meteo · tap a tile for details</p>`;
+ </div><p class="wsrc">Forecast from Open-Meteo · tap a tile to see its chart</p>`;
  $("wov").innerHTML=h}
 
 /* ---- location: search, my location, recent and popular places ---- */
@@ -1043,7 +1049,7 @@ $("dpick").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y)
 document.addEventListener("keydown",e=>{if($("wsheet").classList.contains("open")){if(e.key==="Escape")closeW();return}if(e.target.id==="hstrip"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openW(sel);return}if($("sheet").classList.contains("open")){if(e.key==="Escape")closeS();return}if($("lsheet").classList.contains("open")){if(e.key==="Escape")closeL();return}if($("csheet").classList.contains("open")){if(e.key==="Escape")closeC();return}if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
 document.addEventListener("click",e=>{
  if(e.target.closest("#wxBtn")||e.target.closest("#hstrip")){openW(e.target.closest("#hstrip")?sel:null);return}
- const dt=e.target.closest("[data-det]");if(dt){if(dt.dataset.wd!=null)wDay=+dt.dataset.wd;else{const k=dI(todayIn(L.tz));wDay=k<0?0:k}wMet=dt.dataset.det;wView="det";renderSheet();$("wpanel").scrollTo(0,0);return}
+ const dt=e.target.closest("[data-det]");if(dt){if(dt.dataset.wd!=null)wDay=+dt.dataset.wd;else{const k=dI(todayIn(L.tz));wDay=k<0?0:k}wMet=dt.dataset.det;renderSheet();$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
  if(e.target.closest("#wBack")){wView="ov";renderSheet();$("wpanel").scrollTo(0,0);return}
  const wd=e.target.closest("[data-wd]");if(wd){wDay=+wd.dataset.wd;renderSheet();if(wd.classList.contains("d1"))$("wpanel").scrollTo({top:0,behavior:"smooth"});return}
  const wm=e.target.closest("[data-wm]");if(wm){wMet=wm.dataset.wm;renderSheet();return}
