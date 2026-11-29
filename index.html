@@ -592,6 +592,20 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
  #wdet>.wmet button[aria-selected=true]{background:var(--acc);color:#fff}
  .uc .top b{font-size:20px}
 }
+
+/* ---- phones: sliding tab highlight and page slide ---- */
+@media(max-width:1099px){
+ .tabs{position:fixed}
+ .tabInd{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px - 6px)/4);border-radius:28px;background:rgba(21,17,13,.08);transition:transform .42s cubic-bezier(.3,1.25,.4,1)}
+ .tabs button{position:relative;z-index:1;transition:color .25s}
+ .tabs button[aria-selected=true]{background:none!important}
+ main.slideL{animation:slideL .38s cubic-bezier(.2,.8,.2,1)}
+ main.slideR{animation:slideR .38s cubic-bezier(.2,.8,.2,1)}
+ @keyframes slideL{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+ @keyframes slideR{from{transform:translateX(-48px);opacity:0}to{transform:none;opacity:1}}
+}
+@media(min-width:1100px){.tabInd{display:none}}
+@media(prefers-reduced-motion:reduce){.tabInd{transition:none}}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -666,7 +680,7 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
   <p class="note" id="note"></p>
 </main>
 
-<nav class="tabs" role="tablist">
+<nav class="tabs" role="tablist"><span class="tabInd" id="tabInd" aria-hidden="true"></span>
   <button role="tab" aria-selected="true" data-v="vZ"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M11.2 7v6h5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Zmanim</button>
   <button role="tab" aria-selected="false" data-v="vW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke-linecap="round"/><path d="M7 13h2M11 13h2M15 13h2M7 16.5h2M11 16.5h2" stroke-linecap="round"/></svg>Week</button>
   <button role="tab" aria-selected="false" data-v="vU"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M10 21V12.5M14 21V12.5"/><path d="M9 12.5h6"/><path d="M12 3c2 2.4 2.6 4 2.6 5.3A2.6 2.6 0 0 1 12 11a2.6 2.6 0 0 1-2.6-2.7C9.4 7 10 5.4 12 3z" fill="currentColor"/></svg>Upcoming</button>
@@ -1326,6 +1340,13 @@ function drawTip(){const g=$("arcTip");if(!g||!ARC)return;g.innerHTML="";if(!TIP
  tt.forEach(t=>t.setAttribute("x",x+dx));const r=g.querySelector("rect");let ry=b1.y-8;if(ry<4){const sh=4-ry;ry=4;tt.forEach(t=>t.setAttribute("y",+t.getAttribute("y")+sh))}r.setAttribute("x",rx);r.setAttribute("y",ry);r.setAttribute("width",w);r.setAttribute("height",h)}
 $("dGo").onclick=startCompass;document.querySelectorAll("[data-dm]").forEach(x=>x.onclick=()=>{S.dirm=x.dataset.dm;save();drawCompass()});
 $("sPrev").onclick=()=>$("strip").scrollBy({left:-$("strip").clientWidth,behavior:"smooth"});$("sNext").onclick=()=>$("strip").scrollBy({left:$("strip").clientWidth,behavior:"smooth"});
+function moveInd(i){const t=$("tabInd");if(t)t.style.transform=`translateX(calc(${i} * (100% + 2px)))`}
+moveInd(0);
+// swipe left/right on the page to change tabs (phones)
+{let x0=null,y0=0,t0=0;const skip=e=>e.target.closest(".strip,.hs,.wfig,.week,.sheet,.wsheet,.tabs,#arc .hit,input,select");
+ document.addEventListener("touchstart",e=>{if(innerWidth>=1100||e.touches.length>1||skip(e)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+ document.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;const i=VIEWS.indexOf(view),n=i+(dx<0?1:-1);if(n>=0&&n<VIEWS.length)setView(VIEWS[n])},{passive:true})}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
@@ -1342,7 +1363,8 @@ document.addEventListener("click",e=>{
  if(e.target.id==="wsX"||e.target.id==="wsheet"){closeW();return}
  {const hit=e.target.closest("#arc .hit");if(hit){TIP=TIP===hit.dataset.k?null:hit.dataset.k;drawTip();return}if(TIP&&e.target.closest("#sky")&&!e.target.closest("button")){TIP=null;drawTip()}}
 const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
-function setView(v){view=v;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
+const VIEWS=["vZ","vW","vU","vD"];
+function setView(v){const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);view=v;moveInd(ni);if(oi!==ni&&innerWidth<1100&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const m=document.querySelector("main"),k=ni>oi?"slideL":"slideR";m.classList.remove("slideL","slideR");void m.offsetWidth;m.classList.add(k)}document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
  ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";document.body.dataset.v=v;const t={vZ:"MyZman",vW:"This week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("moreBtn").onclick=()=>{upN+=40;render()};
