@@ -771,7 +771,6 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
     <label>Display</label>
     <label class="sw tgrow"><span>Show seconds</span><input type="checkbox" role="switch" id="secs"><i class="tgl" aria-hidden="true"></i></label>
     <label class="sw tgrow"><span>24-hour clock</span><input type="checkbox" role="switch" id="h24"><i class="tgl" aria-hidden="true"></i></label>
-    <label class="sw tgrow"><span>Colours follow the sky</span><input type="checkbox" role="switch" id="skyc"><i class="tgl" aria-hidden="true"></i></label>
     <button class="done" id="doneBtn">Done</button>
   </div>
 </div>
@@ -884,7 +883,7 @@ const SKY={night:["#151a36","#262a52","#33304f",1],dawn:["#2f2d5c","#7e5a85","#4
  day:["#6fa8d6","#b9d5ea","#eef0ee",0],gold:["#dc9a5c","#ecc08b","#efe6dc",0],sunset:["#c48b69","#e3ae7c","#ede5dc",0],dusk:["#4c4472","#8d6585","#2e2a48",1]};
 function phase(now,Z){const g=id=>Z.find(z=>z.id===id).t,al=g("alos"),sr=g("netz"),pl=g("plag"),ss=g("shkia"),tz=ss+40*6e4;
  if(now<al||now>tz+15*6e4)return"night";if(now<sr)return"dawn";if(now<sr+2.5*36e5)return"morn";if(now<pl)return"day";if(now<ss-40*6e4)return"gold";if(now<ss+10*6e4)return"sunset";return"dusk"}
-function paint(p){const c=S.sky?SKY[p]:SKY.sunset,r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3]);
+function paint(p){const c=SKY[p],r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3]);
  // Safari / Chrome top bar follows the sky; heavy cloud greys it like the sky does
  let top=c[0];if(WX&&["cloudy","rain","drizzle","snow","storm","fog"].includes(WX.kind)){const m=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");top=m(c[0],c[3]?"#2c2e3c":"#8c8f98",Math.min(.55,(WX.cover||80)/170))}
  document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.setAttribute("content",top));r.style.backgroundColor=top}
@@ -1443,12 +1442,12 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dat
 $("moreBtn").onclick=()=>{upN+=40;render()};
 new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("sentinel"));
 // settings
-function openS(){$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("skyc").checked=S.sky;$("sheet").classList.add("open");$("cand").focus()}
+function openS(){$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("sheet").classList.add("open");$("cand").focus()}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
 const changed=()=>{IC.clear();save();render();loadWx()};
 $("setBtn").onclick=openS;$("xBtn").onclick=closeS;$("doneBtn").onclick=closeS;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeS()};
 $("cand").onchange=e=>{S.cand=e.target.value;changed()};
-[["secs","secs"],["h24","h24"],["skyc","sky"]].forEach(([id,k])=>$(id).onchange=e=>{S[k]=e.target.checked;changed()});
+[["secs","secs"],["h24","h24"]].forEach(([id,k])=>$(id).onchange=e=>{S[k]=e.target.checked;changed()});
 const ro=new ResizeObserver(()=>render());new ResizeObserver(()=>{if($("wsheet").classList.contains("open"))renderSheet()}).observe($("wchart"));ro.observe($("sky"));ro.observe($("vZtop"));ro.observe($("cmp"));
 bgSize();render();loadWx();setTimeout(()=>document.documentElement.classList.add("live"),60);setInterval(render,15000);setInterval(loadWx,15*6e4);
 }
