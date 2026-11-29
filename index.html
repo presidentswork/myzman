@@ -646,6 +646,7 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 .hh small,.hz small{line-height:1.2}
 .hh b{font-size:15px;line-height:1.15}
 .hh em{margin-top:-2px!important;line-height:1}
+.tl .row time{font-size:20px!important}.tl .row time .s{font-size:.62em;opacity:.7}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -832,7 +833,7 @@ function info(D,L){const k=key(D)+(L.il?"i":"d");if(IC.has(k))return IC.get(k);l
  const o={evs,fl,descs,names,omer,par,has:d=>descs.some(x=>x.startsWith(d))};IC.set(k,o);return o}
 
 function zmanim(D,L){
- const sr=ev(D,L,90.833,1),ss=ev(D,L,90.833,0),al=ev(D,L,106.1,1),t16=ev(D,L,106.1,0),sh=(ss-sr)/12,mg=(t16-al)/12,ch=noon(D,L),w=dow(D),cm=+(S.cand||L.cand),tz=ev(D,L,98.5,0),I=info(D,L);
+ const sr=ev(D,L,90.845,1),ss=ev(D,L,90.845,0),al=ev(D,L,106.1,1),t16=ev(D,L,106.1,0),sh=(ss-sr)/12,mg=(t16-al)/12,ch=(sr+ss)/2,w=dow(D),cm=+(S.cand||L.cand),tz=ev(D,L,98.515,0),I=info(D,L);
  const Z=(id,he,hn,en,m,t,r,sec,sp)=>({id,he,hn,en,m,t,r,sec,sp});
  const z=[
   Z("alos","עלות השחר","","Dawn","72 minutes as 16.1°",al,1,"am"),
@@ -847,7 +848,7 @@ function zmanim(D,L){
   Z("mk","מנחה קטנה","","Mincha Ketana","9½ hours · Gra",sr+9.5*sh,1,"pm"),
   Z("plag","פלג המנחה","גר״א","Plag HaMincha","Gra & Baal HaTanya",sr+10.75*sh,1,"pm"),
   Z("shkia","שקיעת החמה","","Sunset","Level region at sea level",ss,-1,"pm"),
-  Z("tzeis","צאת הכוכבים","","Nightfall · 3 stars emerge","Sun 8.5° below horizon",tz,1,"pm"),
+  Z("tzeis","צאת הכוכבים","","Nightfall · 3 stars emerge","36 minutes as degrees (8.5°)",tz,1,"pm"),
   Z("rt","צאת הכוכבים","ר״ת","Nightfall · Rabbeinu Tam","72 minutes",ss+72*6e4,1,"pm")];
  const tzRow=z.find(x=>x.id==="tzeis"),rtRow=z.find(x=>x.id==="rt"),add=x=>z.push(x);
  // Erev Pesach
@@ -876,6 +877,7 @@ function parts(ms,r,L){if(isNaN(ms))return["—",""];let t=ms;if(!S.secs)t=r<0?M
  const o={timeZone:L.tz,hour:"numeric",minute:"2-digit",hour12:!S.h24};if(S.secs)o.second="2-digit";
  const s=new Intl.DateTimeFormat("en-US",o).format(new Date(t)).replace(/\s?[AP]M/,"");if(!S.secs)return[s,""];const i=s.lastIndexOf(":");return[s.slice(0,i),s.slice(i)]}
 const fmt=(ms,r,L)=>{const[a,b]=parts(ms,r,L);return esc(a)+(b?`<span class="s">${esc(b)}</span>`:"")};
+const fmtS=(ms,L)=>{const o=S.secs;S.secs=true;const r=fmt(ms,0,L);S.secs=o;return r};
 const txt=(ms,r,L)=>parts(ms,r,L).join("");
 
 /* ---- sky phases: the whole page follows the real sky ---- */
@@ -924,7 +926,7 @@ function render(){
  const row=x=>{const past=isT&&x.t<=now,nx=nid&&x.t===nid.t&&x.id===nid.id;let pre="";
   if(!pmDone&&x.t>=noon){pmDone=true;pre+='<div class="sec he'+(isT&&noon<=now?' past':'')+'" dir="rtl"><span class="rl"></span><span>אחר הצהריים וערב</span></div>'}
   if(!nowDone&&!past){nowDone=true;pre+=nowLn()}
-  return pre+`<div class="row${past?" past":""}${nx?" next":""}${x.sp?" sp":""}" dir="rtl"><span class="rl"><i></i></span><span class="nm he">${esc(x.he)}${x.hn?`<small>${esc(x.hn)}</small>`:""}<span class="en" dir="ltr">${esc(x.en)}${x.m?" · "+esc(x.m):""}</span>${x.wn?`<span class="wn ${x.wc}" dir="ltr">${esc(x.wn)}</span>`:""}</span>${nx?'<span class="nx">הבא</span>':"<span></span>"}<time>${fmt(x.t,x.r,L)}</time></div>`};
+  return pre+`<div class="row${past?" past":""}${nx?" next":""}${x.sp?" sp":""}" dir="rtl"><span class="rl"><i></i></span><span class="nm he">${esc(x.he)}${x.hn?`<small>${esc(x.hn)}</small>`:""}<span class="en" dir="ltr">${esc(x.en)}${x.m?" · "+esc(x.m):""}</span>${x.wn?`<span class="wn ${x.wc}" dir="ltr">${esc(x.wn)}</span>`:""}</span>${nx?'<span class="nx">הבא</span>':"<span></span>"}<time>${fmtS(x.t,L)}</time></div>`};
  $("am").innerHTML='<div class="sec he'+(isT&&Z[0].t<=now?' past':'')+'" dir="rtl"><span class="rl"></span><span>בוקר</span></div>'+ZZ.map(row).join("")+(nowDone?"":nowLn());
  if(view==="vW")renderWeek(T);if(view==="vU")renderUp(T);if(view==="vD"){drawCompass();renderKotel()}
  $("note").innerHTML=`${esc(L.name)} · ${L.lat.toFixed(4)}, ${L.lon.toFixed(4)} · sea level${L.il?" · Israel calendar":" · Diaspora calendar"}<br>Sunrise and sunset assume a clear horizon. Don't rely on a zman to the last moment.${HC?"":"<br>Holiday calendar didn't load, so only Shabbos is shown."}`;
