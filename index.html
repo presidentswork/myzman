@@ -421,6 +421,8 @@ html{background:#151a36}body{background:transparent}
 .skyHero .loc .wxb{flex-basis:100%;margin-top:4px;min-height:0;padding:0;line-height:inherit;display:inline-flex;align-items:center;gap:6px}
 .skyHero .loc .wxb .wi{width:18px;height:18px;margin-top:-1px}
 .skyHero .loc .wxb .go{font-size:inherit;line-height:1}
+
+.daytag{margin:0 4px 10px;text-align:center;font-size:16px;font-weight:700;color:var(--acc);letter-spacing:.01em}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -448,6 +450,7 @@ html{background:#151a36}body{background:transparent}
 <main class="wrap">
  <div id="col1">
   <div id="dateBox">
+    <p class="daytag he" id="dayTag" dir="rtl" hidden></p>
     <div class="card date">
       <button class="ar" id="prev" aria-label="Previous day">&#8249;</button>
       <div class="mid" id="dateMid" role="button" tabindex="0" aria-label="Pick a date"><b id="dLine"></b><small id="dSub"></small></div>
@@ -458,7 +461,6 @@ html{background:#151a36}body{background:transparent}
   </div>
   <div id="vZside">
     <div class="card hstrip" id="hstrip" role="button" tabindex="0" aria-label="Open the hourly forecast" hidden></div>
-    <div class="chips he" id="chips" dir="rtl"></div>
     <div class="shab" id="shab"></div>
   </div>
  </div>
@@ -666,8 +668,8 @@ function render(){
   st+=`<button data-d="${key(D)}" aria-current="${i===0}">${r===0?"Today":r===1?"Tomorrow":r===-1?"Yesterday":EDS[dow(D)]+" "+D.d}${mark?'<span class="dot"></span>':""}<small class="he">${esc(hdate(D,1))}</small></button>`}
  $("strip").innerHTML=st;const cur=$("strip").querySelector("[aria-current=true]");if(cur)$("strip").scrollLeft=cur.offsetLeft-$("strip").clientWidth/2+cur.clientWidth/2;
  // chips: what kind of day it is
- const ch=[...(I.par?["שבת "+I.par]:[]),...I.names.filter(n=>!/^חנוכה ·/.test(n)||!I.names.some(m=>m==="חנוכה"))];if(I.omer)ch.push("ספירה הלילה: "+I.omer+" לעומר");
- $("chips").innerHTML=ch.map(c=>`<span class="chip">${esc(c)}</span>`).join("");
+ const spn=span(sel),inSpan=spn&&diff(sel,spn.s)>=0&&diff(spn.e,sel)>=0,shown=inSpan?spanTitle(spn):"";const ch=I.names.filter((n,k)=>!/Chag HaBanot/.test(I.descs[k]||"")).map(n=>n.replace(/\s*\d{4}$/,"")).filter(n=>!/^חנוכה ·/.test(n)||!I.names.some(m=>m==="חנוכה")).filter(n=>!(inSpan&&(shown.includes(n)||shown.includes(n.replace(/\s+[א-ת]׳$/,"").replace(/\s*\(.*\)$/,"")))));if(I.omer)ch.push("ספירה הלילה: "+I.omer+" לעומר");
+ {const t=$("dayTag");t.hidden=!ch.length;t.textContent=ch.join(" · ")}
  const kl=klevana(sel,Z),ZZ=kl?[...Z,kl].sort((p,q)=>p.t-q.t):Z;ZZ.forEach(x=>{const n=wxNote(x);if(n){x.wn=n[0];x.wc=n[1]}});renderStrip(ZZ,isT);
  // hero: always the next zman from right now
  const N=nextZ(now),nowS=txt(now,0,L);
