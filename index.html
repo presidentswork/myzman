@@ -491,6 +491,11 @@ body[data-v=vD] .sky{height:200px}
 .dmode button[aria-selected=true]{background:var(--ink);color:var(--s3)}
 .dnote{font-size:13px;color:var(--mut);margin:12px 4px 0;line-height:1.45}
 #vD .brg{margin-top:14px}
+
+.dinfo{margin:14px 0 0;text-align:left;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--line)}
+.dinfo b{display:block;font-size:15.5px;color:var(--acc);margin-bottom:4px}
+.dinfo p{margin:6px 0 0;font-size:14.5px;line-height:1.5}
+.dinfo small{display:block;margin-top:8px;font-size:12.5px;color:var(--mut)}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -555,6 +560,7 @@ body[data-v=vD] .sky{height:200px}
       <div class="fig dfig"><svg id="cmp" role="img" aria-label="Compass pointing to Yerushalayim"></svg></div>
       <button class="cbtn" id="dGo">Turn on compass</button>
       <div class="dmode" role="tablist" aria-label="Direction method"><button role="tab" data-dm="gc">Great circle</button><button role="tab" data-dm="rl">Rhumb line</button></div>
+      <div class="dinfo" id="dInfo" aria-live="polite"></div>
       <p class="dnote" id="dNote"></p>
     </div>
     <div class="brg" dir="rtl" id="brg"></div>
@@ -855,6 +861,9 @@ function drawCompass(){const s=$("cmp"),W=s.clientWidth,H=s.clientHeight;if(!W)r
  $("brg").innerHTML=`<div><b style="color:var(--acc)">${Math.round(B.gc)}°</b><small class="he">מעגל גדול · הדרך הקצרה ביותר</small><small>Great circle ≈ ${card16(B.gc)} · HaRav Yechiel A. Zilber and others</small></div>
  <div><b>${Math.round(B.rl)}°</b><small class="he">קו רומב · כיוון מצפן קבוע</small><small>Rhumb line ≈ ${card16(B.rl)} · HaRav Yisroel Belsky and others</small></div>`;
  document.querySelectorAll("[data-dm]").forEach(x=>x.setAttribute("aria-selected",x.dataset.dm===dMet()));
+ const INFO={gc:["Great circle",B.gc,"The shortest path across the globe, the way a plane flies.","HaRav Yechiel A. Zilber and others hold that you face along the shortest real path."],
+  rl:["Rhumb line",B.rl,"One fixed compass direction the whole way: the straight line on a flat map.","HaRav Yisroel Belsky and others hold that you face the way it lies on a map, at a constant bearing. This also matches the common practice of facing east, and most shuls in America are built facing roughly east."]}[dMet()];
+ $("dInfo").innerHTML=`<b>${INFO[0]} · ${Math.round(INFO[1])}° ${card16(INFO[1])}</b><p>${INFO[2]}</p><p>${INFO[3]}</p><small>The two differ by ${Math.round(Math.abs(((B.gc-B.rl+540)%360)-180))}° here. Ask your rav which to follow.</small>`;
  const dc=decl();$("dNote").textContent=`${L.name} → Har HaBayis · ${Math.round(imp?km/1.609:km).toLocaleString()} ${imp?"mi":"km"}. `+(COMPASS?(dc==null?"Corrected for true north is unavailable here, so readings may be off by a few degrees.":`Corrected ${Math.abs(dc).toFixed(0)}° from magnetic to true north.`)+" Keep the phone flat and away from metal.":"");
  updHead()}
 function updHead(){const s=$("cmp");if(!s)return;const B=bearings(),b=B[dMet()],h=HEAD??0;const g=$("dial");if(g){const W=s.clientWidth,H=s.clientHeight;g.setAttribute("transform",`rotate(${-h} ${W/2} ${H/2})`);s.querySelectorAll("text.up").forEach(t=>t.setAttribute("transform",`rotate(${h} ${t.dataset.x} ${t.dataset.y})`))}
