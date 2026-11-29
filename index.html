@@ -619,6 +619,20 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 .ctile{background:color-mix(in srgb,var(--s2) 30%,var(--s3))!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14)!important}
 .ctile small{color:var(--acc)!important}
 .ctile em{color:var(--mut)!important}
+
+/* ---- live Kotel camera ---- */
+.kotel{margin-top:14px;padding:16px;overflow:hidden}
+.khead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.khead b{font-size:20px;font-weight:800}.khead small{color:var(--mut);font-size:13px;margin-inline-start:auto}
+.klive{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#e5484d;padding:3px 9px;border-radius:999px;align-self:center}
+.klive i{width:7px;height:7px;border-radius:50%;background:#fff;animation:kpulse 1.6s ease-in-out infinite}
+@keyframes kpulse{50%{opacity:.3}}
+.kvid{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0b0d16}
+.kvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.koff{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;padding:20px;color:#f4efe8;background:radial-gradient(80% 90% at 50% 100%,#6a3a20,#1d1510)}
+.koff b{font-size:26px}.koff span{font-size:14px;opacity:.85;max-width:340px}
+.kfoot{font-size:12.5px;color:var(--mut);margin:10px 4px 0;line-height:1.5}.kfoot a{color:var(--acc);font-weight:700;text-decoration:none;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.klive i{animation:none}}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -688,6 +702,11 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
       <p class="dnote" id="dNote"></p>
     </div>
     <div class="brg" dir="rtl" id="brg"></div>
+    <div class="card kotel">
+      <div class="khead"><span class="klive"><i></i>Live</span><b class="he">הכותל המערבי</b><small>Western Wall · Jerusalem · <span id="kTime"></span></small></div>
+      <div class="kvid" id="kVid"></div>
+      <p class="kfoot">From the Western Wall Heritage Foundation. The cameras are off on Shabbos and Yom Tov. <a href="https://thekotel.org/en/western-wall/western-wall-cameras/" target="_blank" rel="noopener">More camera angles ›</a></p>
+    </div>
   </section>
 
   <p class="note" id="note"></p>
@@ -894,7 +913,7 @@ function render(){
   if(!nowDone&&!past){nowDone=true;pre+=nowLn()}
   return pre+`<div class="row${past?" past":""}${nx?" next":""}${x.sp?" sp":""}" dir="rtl"><span class="rl"><i></i></span><span class="nm he">${esc(x.he)}${x.hn?`<small>${esc(x.hn)}</small>`:""}<span class="en" dir="ltr">${esc(x.en)}${x.m?" · "+esc(x.m):""}</span>${x.wn?`<span class="wn ${x.wc}" dir="ltr">${esc(x.wn)}</span>`:""}</span>${nx?'<span class="nx">הבא</span>':"<span></span>"}<time>${fmt(x.t,x.r,L)}</time></div>`};
  $("am").innerHTML='<div class="sec he'+(isT&&Z[0].t<=now?' past':'')+'" dir="rtl"><span class="rl"></span><span>בוקר</span></div>'+ZZ.map(row).join("")+(nowDone?"":nowLn());
- if(view==="vW")renderWeek(T);if(view==="vU")renderUp(T);if(view==="vD")drawCompass();
+ if(view==="vW")renderWeek(T);if(view==="vU")renderUp(T);if(view==="vD"){drawCompass();renderKotel()}
  $("note").innerHTML=`${esc(L.name)} · ${L.lat.toFixed(4)}, ${L.lon.toFixed(4)} · sea level${L.il?" · Israel calendar":" · Diaspora calendar"}<br>Sunrise and sunset assume a clear horizon. Don't rely on a zman to the last moment.${HC?"":"<br>Holiday calendar didn't load, so only Shabbos is shown."}`;
  const hr=+new Intl.DateTimeFormat("en-US",{timeZone:L.tz,hour:"numeric",hour12:false}).format(new Date())%12,mi=new Date().getMinutes(),a=(hr+mi/60)*30*R;
  
@@ -1363,6 +1382,16 @@ moveInd(0);
  document.addEventListener("touchstart",e=>{if(innerWidth>=1100||e.touches.length>1||skip(e)){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
  document.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;const i=VIEWS.indexOf(view),n=i+(dx<0?1:-1);if(n>=0&&n<VIEWS.length)setView(VIEWS[n])},{passive:true})}
+
+/* ---- live Western Wall camera (Western Wall Heritage Foundation YouTube channel) ---- */
+const KOTEL_CH="UCvcdHbNAQvbe2GuIDLhlwaw";
+function kotelOff(){const p={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jerusalem",weekday:"short",hour:"numeric",hour12:false,year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date()))p[x.type]=x.value;
+ const h=+p.hour%24,wd=p.weekday;let off=(wd==="Fri"&&h>=15)||(wd==="Sat"&&h<19);
+ if(!off&&HC)try{const D={y:+p.year,m:+p.month,d:+p.day},J={lat:31.7767,lon:35.2345,tz:"Asia/Jerusalem",il:true},I=info(D,J),N=info(addD(D,1),J);if((I.fl&F.CHAG&&h<19)||(N.fl&F.CHAG&&h>=15))off=true}catch(e){}
+ return off}
+function renderKotel(){const v=$("kVid");if(!v)return;$("kTime").textContent=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jerusalem",hour:"numeric",minute:"2-digit"}).format(new Date())+" there";
+ const off=kotelOff();document.querySelector(".klive").hidden=off;if(off){if(v.dataset.s!=="off"){v.dataset.s="off";v.innerHTML=`<div class="koff"><b class="he">שבת שלום</b><span>The Kotel cameras are off for Shabbos and Yom Tov and come back after it ends in Yerushalayim.</span></div>`}return}
+ if(v.dataset.s!=="on"){v.dataset.s="on";v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/live_stream?channel=${KOTEL_CH}&autoplay=1&mute=1&playsinline=1&rel=0" title="Live camera at the Western Wall" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
