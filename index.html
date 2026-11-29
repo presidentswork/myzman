@@ -415,6 +415,12 @@ html{background:#151a36}body{background:transparent}
 .wnowl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 2px 14px;font-size:15px;color:var(--mut)}.wnowl b{font-size:22px;color:var(--ink);font-weight:600}.wnowl .wi{width:22px;height:22px;color:var(--ink)}
 .wgrid .wtile{background:var(--card2)}.dark .wgrid .wtile{background:rgba(255,255,255,.08)}
 .wgrid .wtile:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+
+.skyHero .loc{display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:2px;line-height:1.35}
+.skyHero .loc .dot{opacity:.7}
+.skyHero .loc .wxb{flex-basis:100%;margin-top:4px;min-height:0;padding:0;line-height:inherit;display:inline-flex;align-items:center;gap:6px}
+.skyHero .loc .wxb .wi{width:18px;height:18px;margin-top:-1px}
+.skyHero .loc .wxb .go{font-size:inherit;line-height:1}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -650,7 +656,7 @@ function nextZ(now){const T=todayIn(L.tz);return[...zmanim(T,L),...zmanim(addD(T
 
 function render(){
  L=loc();const now=Date.now(),T=todayIn(L.tz),isT=same(sel,T),Z=zmanim(sel,L),w=dow(sel),I=info(sel,L);
- CUR=phase(now,isT?Z:zmanim(T,L));paint(CUR);if(typeof applyWx==="function"&&BG.w)applyWx();$("locLine").innerHTML=esc(L.name)+" · <span class=\"he\">"+esc(hdate(T))+"</span>"+(WX?` · <button class="wxb" id="wxBtn">${wi(WX.code,!["night","dusk"].includes(CUR))}${esc(WX.label)} ${Math.round(WX.temp)}°${(n=>n?" · "+esc(n):"")(nowcast())}<span class="go" aria-hidden="true">›</span></button>`:"");
+ CUR=phase(now,isT?Z:zmanim(T,L));paint(CUR);if(typeof applyWx==="function"&&BG.w)applyWx();$("locLine").innerHTML="<span>"+esc(L.name)+"</span><span class=\"dot\">·</span><span class=\"he\">"+esc(hdate(T))+"</span>"+(WX?`<button class="wxb" id="wxBtn">${wi(WX.code,!["night","dusk"].includes(CUR))}${esc(WX.label)} ${Math.round(WX.temp)}°${(n=>n?" · "+esc(n):"")(nowcast())}<span class="go" aria-hidden="true">›</span></button>`:"");
  $("dLine").textContent=EDAY[w]+" · "+hdate(sel);
  const tzn=new Intl.DateTimeFormat("en-US",{timeZone:L.tz,timeZoneName:"short"}).formatToParts(new Date(Date.UTC(sel.y,sel.m-1,sel.d,12))).find(p=>p.type==="timeZoneName").value;
  const rel=diff(sel,T);$("locBtn").setAttribute("aria-label","Location: "+L.name+". Change location");$("dSub").innerHTML=(rel===0?"":"<span class=\"backT\" id=\"backT\">Back to today ›</span> · ")+esc((rel===0?"Today":rel===1?"Tomorrow":rel===-1?"Yesterday":gdate(sel,{month:"short",day:"numeric",year:sel.y!==T.y?"numeric":undefined}))+" · "+L.name+" · "+tzn);
