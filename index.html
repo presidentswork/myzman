@@ -475,6 +475,22 @@ html{background:#151a36}body{background:transparent}
 .tgrow input:checked+.tgl::before{content:"On";color:var(--acc)}
 .tgrow input:checked+.tgl::after{background-color:var(--acc);background-position:20px 0}
 .tgrow input:focus-visible+.tgl::after{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---- live direction compass ---- */
+body[data-v=vD] #arc,body[data-v=vD] .sky .axis{display:none}
+body[data-v=vD] .sky{height:200px}
+.dir{text-align:center;padding:20px 18px 18px}
+.dstat{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.01em;min-height:34px}
+.dstat .ok{color:var(--acc);font-size:clamp(18px,5.6vw,26px);white-space:nowrap}
+.dsub{margin:4px 0 0;color:var(--mut);font-size:14px;min-height:20px}
+.dfig{height:min(86vw,360px)!important;margin:10px auto 6px;max-width:360px}
+#cRing{transition:opacity .25s}
+.dir .cbtn{margin:6px auto 4px}
+.dmode{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin-top:12px}
+.dmode button{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;min-height:38px}
+.dmode button[aria-selected=true]{background:var(--ink);color:var(--s3)}
+.dnote{font-size:13px;color:var(--mut);margin:12px 4px 0;line-height:1.45}
+#vD .brg{margin-top:14px}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -533,11 +549,15 @@ html{background:#151a36}body{background:transparent}
   </section>
 
   <section id="vD" hidden>
-    <h3 class="he">כיוון התפילה לירושלים</h3>
     <div class="card dir">
-      <div class="fig"><svg id="cmp" role="img" aria-label="Compass with the bearing to Jerusalem"></svg></div>
-      <div class="brg" dir="rtl" id="brg"></div>
+      <p class="dstat" id="dStat" aria-live="polite"></p>
+      <p class="dsub" id="dSub2"></p>
+      <div class="fig dfig"><svg id="cmp" role="img" aria-label="Compass pointing to Yerushalayim"></svg></div>
+      <button class="cbtn" id="dGo">Turn on compass</button>
+      <div class="dmode" role="tablist" aria-label="Direction method"><button role="tab" data-dm="gc">Great circle</button><button role="tab" data-dm="rl">Rhumb line</button></div>
+      <p class="dnote" id="dNote"></p>
     </div>
+    <div class="brg" dir="rtl" id="brg"></div>
   </section>
 
   <p class="note" id="note"></p>
@@ -817,13 +837,38 @@ function bearings(){const[l1,o1]=[L.lat,L.lon],[l2,o2]=JER,dl=(o2-o1)*R;
  const gc=(Math.atan2(Math.sin(dl)*Math.cos(l2*R),Math.cos(l1*R)*Math.sin(l2*R)-Math.sin(l1*R)*Math.cos(l2*R)*Math.cos(dl))/R+360)%360;
  const dp=Math.log(Math.tan(Math.PI/4+l2*R/2)/Math.tan(Math.PI/4+l1*R/2)),rl=(Math.atan2(dl,dp)/R+360)%360;return{gc,rl}}
 const card16=b=>["North","NNE","North-East","ENE","East","ESE","South-East","SSE","South","SSW","South-West","WSW","West","WNW","North-West","NNW"][Math.round(b/22.5)%16];
-function drawCompass(){const s=$("cmp"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const{gc,rl}=bearings(),cx=W/2,cy=H/2,r=Math.min(W,H)/2-26,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim();
- let t="";for(let i=0;i<72;i++){const a=i*5*R,l=i%18===0?14:i%6===0?9:5;t+=`<line x1="${cx+Math.sin(a)*r}" y1="${cy-Math.cos(a)*r}" x2="${cx+Math.sin(a)*(r-l)}" y2="${cy-Math.cos(a)*(r-l)}" stroke="${ink}" stroke-opacity="${i%18===0?.8:.35}" stroke-width="${i%18===0?2.2:1.3}"/>`}
- const lab=["N","E","S","W"].map((n,i)=>{const a=i*90*R;return`<text x="${cx+Math.sin(a)*(r+15)}" y="${cy-Math.cos(a)*(r+15)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${ink}">${n}</text>`}).join("");
- const nd=(b,c,w,len)=>{const a=b*R;return`<line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(a)*len}" y2="${cy-Math.cos(a)*len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><circle cx="${cx+Math.sin(a)*len}" cy="${cy-Math.cos(a)*len}" r="${w+3}" fill="${c}"/>`};
- s.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card2)"/>${t}${lab}${nd(rl,ink,3,r-30)}${nd(gc,acc,5,r-22)}<circle cx="${cx}" cy="${cy}" r="7" fill="${ink}"/>`;
- $("brg").innerHTML=`<div><b style="color:var(--acc)">${Math.round(gc)}°</b><small class="he">מעגל גדול · הדרך הקצרה ביותר</small><small>Great circle ≈ ${card16(gc)} · HaRav Yechiel A. Zilber and others</small></div>
- <div><b>${Math.round(rl)}°</b><small class="he">קו רומב · כיוון מצפן קבוע</small><small>Rhumb line ≈ ${card16(rl)} · HaRav Yisroel Belsky and others</small></div>`}
+// approximate magnetic declination (2026, degrees east) so the phone's magnetic compass points to true bearings
+const DECL=[[40.7,-74,-12.6],[41.1,-74.1,-13.1],[40.1,-74.2,-12.2],[45.5,-73.6,-13.8],[43.7,-79.4,-9.9],[42,-87.7,-3.4],[34.1,-118.4,11.3],[25.8,-80.1,-6.5],[51.5,-.1,1],[53.5,-2.2,-.3],[51.2,4.4,2.3],[48.9,2.4,2],[31.8,35.2,5.2],[32.1,34.8,5.1],[-37.9,145,11.7],[39.9,-75.2,-11.8],[39.3,-76.6,-11],[38.9,-77,-10.5],[33.7,-84.4,-5.5],[29.8,-95.4,2.2],[32.8,-96.8,3.4],[47.6,-122.3,15],[37.8,-122.4,12.9],[33.4,-112,10],[39.7,-105,7.5],[-33.9,151.2,12.9],[-26.2,28,-18],[55.8,37.6,12],[52.5,13.4,4.5],[50.1,8.7,3.5],[41.9,12.5,4],[40.4,-3.7,0.5],[-23.6,-46.6,-22],[-34.6,-58.4,-9.5],[19.4,-99.1,4],[49.3,-123.1,15.7]];
+function decl(){let best=null,bd=1e9;for(const d of DECL){const k=Math.hypot(d[0]-L.lat,(d[1]-L.lon)*Math.cos(L.lat*R));if(k<bd){bd=k;best=d}}return bd<4?best[2]:null}
+function distKm(){const[l1,o1]=[L.lat*R,L.lon*R],[l2,o2]=[JER[0]*R,JER[1]*R];return 6371*2*Math.asin(Math.sqrt(Math.sin((l2-l1)/2)**2+Math.cos(l1)*Math.cos(l2)*Math.sin((o2-o1)/2)**2))}
+let HEAD=null,HRAW=null,COMPASS=false,aligned=false;
+const dMet=()=>S.dirm==="rl"?"rl":"gc";
+function drawCompass(){const s=$("cmp"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const B=bearings(),b=B[dMet()],ob=B[dMet()==="gc"?"rl":"gc"],cx=W/2,cy=H/2,r=Math.min(W,H)/2-22,ink=getComputedStyle(document.body).color,acc=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim();
+ let t="";for(let i=0;i<72;i++){const a=i*5*R,l=i%18===0?16:i%6===0?10:5;t+=`<line x1="${cx+Math.sin(a)*r}" y1="${cy-Math.cos(a)*r}" x2="${cx+Math.sin(a)*(r-l)}" y2="${cy-Math.cos(a)*(r-l)}" stroke="${i===0?acc:ink}" stroke-opacity="${i%18===0?.9:.35}" stroke-width="${i%18===0?2.4:1.3}"/>`}
+ const lab=["N","E","S","W"].map((n,i)=>{const a=i*90*R,x=cx+Math.sin(a)*(r-30),y=cy-Math.cos(a)*(r-30);return`<text class="up" data-x="${x}" data-y="${y}" x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="${n==="N"?acc:ink}">${n}</text>`}).join("");
+ const arm=(bb,main)=>{const a=bb*R,len=r-46,x=cx+Math.sin(a)*len,y=cy-Math.cos(a)*len;return main?`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${acc}" stroke-width="6" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="17" fill="${acc}"/><text class="up" data-x="${x}" data-y="${y}" x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Heebo,sans-serif">ירו׳</text>`
+  :`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${ink}" stroke-opacity=".45" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/>`};
+ s.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r+12}" fill="none" stroke="${acc}" stroke-width="4" id="cRing" opacity="0"/>
+  <g id="dial"><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card2)"/>${t}${lab}${arm(ob,0)}${arm(b,1)}</g>
+  <path d="M${cx} ${cy-r-18} l-11 -16 h22 z" fill="${ink}"/><circle cx="${cx}" cy="${cy}" r="9" fill="${ink}"/>`;
+ const km=distKm(),imp=imperial();
+ $("brg").innerHTML=`<div><b style="color:var(--acc)">${Math.round(B.gc)}°</b><small class="he">מעגל גדול · הדרך הקצרה ביותר</small><small>Great circle ≈ ${card16(B.gc)} · HaRav Yechiel A. Zilber and others</small></div>
+ <div><b>${Math.round(B.rl)}°</b><small class="he">קו רומב · כיוון מצפן קבוע</small><small>Rhumb line ≈ ${card16(B.rl)} · HaRav Yisroel Belsky and others</small></div>`;
+ document.querySelectorAll("[data-dm]").forEach(x=>x.setAttribute("aria-selected",x.dataset.dm===dMet()));
+ const dc=decl();$("dNote").textContent=`${L.name} → Har HaBayis · ${Math.round(imp?km/1.609:km).toLocaleString()} ${imp?"mi":"km"}. `+(COMPASS?(dc==null?"Corrected for true north is unavailable here, so readings may be off by a few degrees.":`Corrected ${Math.abs(dc).toFixed(0)}° from magnetic to true north.`)+" Keep the phone flat and away from metal.":"");
+ updHead()}
+function updHead(){const s=$("cmp");if(!s)return;const B=bearings(),b=B[dMet()],h=HEAD??0;const g=$("dial");if(g){const W=s.clientWidth,H=s.clientHeight;g.setAttribute("transform",`rotate(${-h} ${W/2} ${H/2})`);s.querySelectorAll("text.up").forEach(t=>t.setAttribute("transform",`rotate(${h} ${t.dataset.x} ${t.dataset.y})`))}
+ if(HEAD==null){$("dStat").textContent=`${Math.round(b)}° · ${card16(b)}`;$("dSub2").textContent=COMPASS?"Waiting for the compass… move the phone in a figure 8 if it doesn't start.":"Face this way to daven toward Yerushalayim";aligned=false}
+ else{const d=((b-HEAD+540)%360)-180,ok=Math.abs(d)<=4;$("dStat").innerHTML=ok?`<span class="ok">You're facing Yerushalayim</span>`:`Turn ${d>0?"right":"left"} ${Math.round(Math.abs(d))}°`;$("dSub2").textContent=`Heading ${Math.round(HEAD)}° · target ${Math.round(b)}° ${card16(b)}`;
+  if(ok&&!aligned){try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}aligned=ok}
+ const ring=$("cRing");if(ring)ring.setAttribute("opacity",aligned?1:0);$("dGo").hidden=COMPASS}
+function onOri(e){let m=null;if(typeof e.webkitCompassHeading==="number")m=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)m=360-e.alpha+((screen.orientation&&screen.orientation.angle)||0);if(m==null)return;
+ const t=(m+(decl()??0)+360)%360;if(HRAW==null)HRAW=t;else{let d=((t-HRAW+540)%360)-180;HRAW=(HRAW+d*.25+360)%360}HEAD=HRAW;if(!onOri.q){onOri.q=1;requestAnimationFrame(()=>{onOri.q=0;updHead()})}}
+async function startCompass(){const msg=t=>{$("dSub2").textContent=t};
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){msg("Compass access was declined. Allow Motion & Orientation for this site in Safari settings, then try again.");return}}}catch(e){msg("This browser won't share the compass here. Open myzman.com in Safari or Chrome on your phone.");return}
+ if(typeof DeviceOrientationEvent==="undefined"){msg("This device has no compass. Use the bearing above with a compass app.");return}
+ COMPASS=true;HEAD=null;HRAW=null;if("ondeviceorientationabsolute" in window)addEventListener("deviceorientationabsolute",onOri);else addEventListener("deviceorientation",onOri);drawCompass();
+ setTimeout(()=>{if(HEAD==null&&COMPASS)msg("No compass reading. On a computer, use the bearing above; on a phone, check that motion access is allowed.")},4000)}
 
 
 /* ---- live weather (Open-Meteo, no key). Falls back to a clear sky when it can't be reached. ---- */
@@ -1173,6 +1218,7 @@ function drawTip(){const g=$("arcTip");if(!g||!ARC)return;g.innerHTML="";if(!TIP
  g.innerHTML=`<rect rx="13" fill="var(--s3)" fill-opacity=".94" stroke="${ARC.ink}" stroke-opacity=".12"/><text text-anchor="middle" font-family="Heebo,sans-serif" font-size="15" font-weight="800" fill="${ARC.ink}" x="${x}" y="${y-18}">${esc(l1)}</text><text text-anchor="middle" font-size="12.5" font-weight="600" fill="${ARC.acc}" x="${x}" y="${y}">${esc(l2)}</text>`;
  const tt=g.querySelectorAll("text"),b1=tt[0].getBBox(),b2=tt[1].getBBox(),w=Math.max(b1.width,b2.width)+26,h=b2.y+b2.height-b1.y+16;let rx=x-w/2;rx=Math.max(8,Math.min(ARC.W-w-8,rx));const dx=rx-(x-w/2);
  tt.forEach(t=>t.setAttribute("x",x+dx));const r=g.querySelector("rect");let ry=b1.y-8;if(ry<4){const sh=4-ry;ry=4;tt.forEach(t=>t.setAttribute("y",+t.getAttribute("y")+sh))}r.setAttribute("x",rx);r.setAttribute("y",ry);r.setAttribute("width",w);r.setAttribute("height",h)}
+$("dGo").onclick=startCompass;document.querySelectorAll("[data-dm]").forEach(x=>x.onclick=()=>{S.dirm=x.dataset.dm;save();drawCompass()});
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
