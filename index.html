@@ -7,7 +7,8 @@
 <meta name="description" content="Daily zmanim for any date and place: dawn to nightfall, Shabbos and Yom Tov candle lighting, fasts, Chanukah and the Omer, with Hebrew dates and the direction to Yerushalayim.">
 <meta name="application-name" content="MyZman">
 <meta name="apple-mobile-web-app-title" content="MyZman">
-<meta name="theme-color" content="#c48b69">
+<meta name="theme-color" content="#151a36">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MyZman">
 <meta property="og:title" content="MyZman · Daily Zmanim">
@@ -838,10 +839,13 @@ const SKY={night:["#151a36","#262a52","#33304f",1],dawn:["#2f2d5c","#7e5a85","#4
  day:["#6fa8d6","#b9d5ea","#eef0ee",0],gold:["#dc9a5c","#ecc08b","#efe6dc",0],sunset:["#c48b69","#e3ae7c","#ede5dc",0],dusk:["#4c4472","#8d6585","#2e2a48",1]};
 function phase(now,Z){const g=id=>Z.find(z=>z.id===id).t,al=g("alos"),sr=g("netz"),pl=g("plag"),ss=g("shkia"),tz=ss+40*6e4;
  if(now<al||now>tz+15*6e4)return"night";if(now<sr)return"dawn";if(now<sr+2.5*36e5)return"morn";if(now<pl)return"day";if(now<ss-40*6e4)return"gold";if(now<ss+10*6e4)return"sunset";return"dusk"}
-function paint(p){const c=S.sky?SKY[p]:SKY.sunset,r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3])}
+function paint(p){const c=S.sky?SKY[p]:SKY.sunset,r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3]);
+ // Safari / Chrome top bar follows the sky; heavy cloud greys it like the sky does
+ let top=c[0];if(WX&&["cloudy","rain","drizzle","snow","storm","fog"].includes(WX.kind)){const m=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");top=m(c[0],c[3]?"#2c2e3c":"#8c8f98",Math.min(.55,(WX.cover||80)/170))}
+ document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.setAttribute("content",top));r.style.backgroundColor=top}
 
 /* ---- state ---- */
-let L=loc(),sel=todayIn(L.tz),view="vZ",fired=new Set(),upN=40,CUR="day",WX=null;
+let L=loc(),sel=todayIn(L.tz),view="vZ",fired=new Set(),upN=40,CUR="day";var WX=null;
 function nextZ(now){const T=todayIn(L.tz);return[...zmanim(T,L),...zmanim(addD(T,1),L)].filter(z=>!isNaN(z.t)).find(z=>z.t>now)}
 
 function render(){
