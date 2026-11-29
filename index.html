@@ -368,6 +368,40 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
 .uvbar{position:relative;height:5px;border-radius:9px;margin-top:12px;background:linear-gradient(90deg,#3fb950,#e3d23a,#f0883e,#e5484d,#b45ad6)}.uvbar i{position:absolute;top:-3px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid #15110d}
 .wmoon svg{grid-row:2}
 #wdet .wmet{margin-top:6px}
+
+/* ---- v14: liquid-glass sheets, icon-only location, calendar ---- */
+.sheet{background:rgba(8,6,20,.22);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet .panel{position:relative;background:color-mix(in srgb,var(--s3) 68%,transparent);color:var(--ink);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);
+ border:1px solid rgba(255,255,255,.28);border-bottom:0;border-radius:34px 34px 0 0;box-shadow:0 -12px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4);padding-top:26px}
+.dark .sheet .panel{background:color-mix(in srgb,var(--s3) 62%,transparent);border-color:rgba(255,255,255,.14);box-shadow:0 -12px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.sheet .panel::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:var(--ink);opacity:.25}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:34px;border-bottom:1px solid rgba(255,255,255,.28)}}
+.sheet .panel label,.lpanel h5,.lmsg,.litem small{color:var(--mut)}
+.sheet .panel select,.sheet .panel input,.lsearch{background:rgba(255,255,255,.5);border:1px solid var(--line);color:var(--ink)}
+.dark .sheet .panel select,.dark .sheet .panel input,.dark .lsearch{background:rgba(255,255,255,.08)}
+.lsearch input{background:none!important;border:0!important}.lsearch svg{color:var(--mut)}
+.sw{color:var(--ink)!important}.sw input{accent-color:var(--acc)}
+.done,.cbtn{background:var(--ink);color:var(--s3)}
+.litem{border-bottom:1px solid var(--line);color:var(--ink)}.litem svg,.lgps b{color:var(--acc)}
+.lcur{color:var(--acc);background:var(--accbg)}
+.cnav{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.cnav .cb{font-size:26px;background:color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:none}
+.cmon{text-align:center}.cmon b{display:block;font-size:19px}.cmon small{font-size:14px;color:var(--mut)}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cwd{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:4px 0}.cwd.sh{color:var(--acc)}
+.cday{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:54px;border-radius:16px;font-variant-numeric:tabular-nums}
+.cday b{font-size:17px;font-weight:600}.cday small{font-size:11.5px;color:var(--mut);line-height:1}
+.cday.sh{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.cday:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cday.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.cday[aria-selected=true]{background:var(--ink);color:var(--s3)}.cday[aria-selected=true] small{color:inherit;opacity:.75}
+.cdot{position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.cday[aria-selected=true] .cdot{background:var(--s3)}
+.ckey{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:var(--mut);margin:12px 0 0}
+.ckey span{display:flex;align-items:center;gap:6px}.ckey .cdot{position:static}.ckey .cring{display:inline-block;width:12px;height:12px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--acc)}
+.crow{display:flex;justify-content:center;margin-top:14px}.cbtn{border-radius:999px;padding:12px 22px;font-weight:700;min-height:46px}
+.date .mid{border-radius:16px}.date .mid:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.date b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);opacity:.7}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -375,7 +409,7 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
 <body data-v="vZ">
 <div id="bg" aria-hidden="true"><canvas id="bgc"></canvas><div class="haze" id="haze"></div><div class="flash" id="flash"></div></div>
 <header class="bar" id="bar">
-  <button class="locb" id="locBtn" aria-label="Change location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="locName">Brooklyn</span></button>
+  <button class="cb" id="locBtn" aria-label="Change location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
   <h2 id="barTitle">MyZman</h2>
   <button class="cb" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -456,6 +490,15 @@ body.wopen .bar,body.wopen main,body.wopen .sky,body.wopen .tabs{visibility:hidd
   <h4 id="wabT"></h4><div class="card wtxt" id="wab"></div>
   <p class="wsrc">Forecast from Open-Meteo</p>
 </div></div></div></div>
+<div class="sheet" id="csheet" role="dialog" aria-modal="true" aria-labelledby="cT">
+  <div class="panel cpanel">
+    <h4 id="cT">Choose a date <button id="cX" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
+    <div class="cnav"><button class="cb" id="cPrev" aria-label="Previous month">&#8249;</button><div class="cmon"><b id="cM"></b><small id="cH" class="he"></small></div><button class="cb" id="cNext" aria-label="Next month">&#8250;</button></div>
+    <div class="cgrid" id="cgrid" role="grid"></div>
+    <p class="ckey"><span><i class="cdot"></i>Yom Tov, fast or Rosh Chodesh</span><span><i class="cring"></i>Today</span></p>
+    <div class="crow"><button class="cbtn" id="cToday">Go to today</button></div>
+  </div>
+</div>
 <div class="sheet" id="lsheet" role="dialog" aria-modal="true" aria-labelledby="lTitle">
   <div class="panel lpanel">
     <h4 id="lTitle">Location <button id="lX" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
@@ -596,7 +639,7 @@ function render(){
  CUR=phase(now,isT?Z:zmanim(T,L));paint(CUR);if(typeof applyWx==="function"&&BG.w)applyWx();$("locLine").innerHTML=esc(L.name)+" · <span class=\"he\">"+esc(hdate(T))+"</span>"+(WX?` · <button class="wxb" id="wxBtn">${wi(WX.code,!["night","dusk"].includes(CUR))}${esc(WX.label)} ${Math.round(WX.temp)}°${(n=>n?" · "+esc(n):"")(nowcast())}<span class="go" aria-hidden="true">›</span></button>`:"");
  $("dLine").textContent=EDAY[w]+" · "+hdate(sel);
  const tzn=new Intl.DateTimeFormat("en-US",{timeZone:L.tz,timeZoneName:"short"}).formatToParts(new Date(Date.UTC(sel.y,sel.m-1,sel.d,12))).find(p=>p.type==="timeZoneName").value;
- const rel=diff(sel,T);$("locName").textContent=L.name.split(",")[0];$("dSub").innerHTML=(rel===0?"":"<span class=\"backT\" id=\"backT\">Back to today ›</span> · ")+esc((rel===0?"Today":rel===1?"Tomorrow":rel===-1?"Yesterday":gdate(sel,{month:"short",day:"numeric",year:sel.y!==T.y?"numeric":undefined}))+" · "+L.name+" · "+tzn);
+ const rel=diff(sel,T);$("locBtn").setAttribute("aria-label","Location: "+L.name+". Change location");$("dSub").innerHTML=(rel===0?"":"<span class=\"backT\" id=\"backT\">Back to today ›</span> · ")+esc((rel===0?"Today":rel===1?"Tomorrow":rel===-1?"Yesterday":gdate(sel,{month:"short",day:"numeric",year:sel.y!==T.y?"numeric":undefined}))+" · "+L.name+" · "+tzn);
  $("dpick").value=`${sel.y}-${String(sel.m).padStart(2,"0")}-${String(sel.d).padStart(2,"0")}`;
  // day strip
  let st="";for(let i=-1;i<=12;i++){const D=addD(sel,i),r=diff(D,T),J=info(D,L),mark=J.evs.length||dow(D)===6;
@@ -942,7 +985,7 @@ function renderOv(){if(!WXF)return;const H=WXF.h,D=WXF.d,now=Date.now(),i=Math.m
 const placeOf=(name,lat,lon,tz,cc)=>{const il=tz==="Asia/Jerusalem"||cc==="IL";return{name,lat:+(+lat).toFixed(4),lon:+(+lon).toFixed(4),tz,il,cand:il?(/jerusalem|ירושלים/i.test(name)?40:30):18}};
 const PRESETS=LOCS.map(l=>({name:l[0],lat:l[1],lon:l[2],tz:l[3],cand:l[4],il:l[3]==="Asia/Jerusalem"}));
 function setPlace(p){S.place=p;S.recent=[p,...(S.recent||[]).filter(r=>!(Math.abs(r.lat-p.lat)<.01&&Math.abs(r.lon-p.lon)<.01))].slice(0,6);sel=todayIn(p.tz);closeL();changed();scrollTo({top:0})}
-const litem=(p,i,sub)=>`<button class="litem" data-pl="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>${esc(p.name)}</b><small>${esc(sub||p.tz.replace(/_/g," "))}</small></span>${Math.abs(p.lat-L.lat)<.01&&Math.abs(p.lon-L.lon)<.01?'<i class="lcur">Current</i>':""}</button>`;
+const litem=(p,i,sub)=>`<button class="litem" data-pl="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>${esc(p.name)}</b><small>${esc(sub||p.tz.replace(/_/g," "))}</small></span>${Math.abs(p.lat-L.lat)<.002&&Math.abs(p.lon-L.lon)<.002?'<i class="lcur">Current</i>':""}</button>`;
 let LIST=[];
 const near=(a,b)=>Math.abs(a.lat-b.lat)<.02&&Math.abs(a.lon-b.lon)<.02;
 function listDefault(){const rec=(S.recent||[]).filter(r=>r&&r.lat!=null),pop=PRESETS.filter(p=>!rec.some(r=>near(r,p)));LIST=[...rec,...pop];
@@ -963,13 +1006,30 @@ $("lgps").onclick=()=>{const msg=$("lgpsMsg");if(!navigator.geolocation){msg.tex
  navigator.geolocation.getCurrentPosition(async pos=>{const{latitude:la,longitude:lo}=pos.coords,tz=Intl.DateTimeFormat().resolvedOptions().timeZone;let name="Current location";
   try{const j=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=en`)).json();const c=j.locality||j.city;if(c)name=c+(j.principalSubdivisionCode&&j.countryCode==="US"?", "+j.principalSubdivisionCode.replace("US-",""):j.countryName?", "+j.countryName:"")}catch(e){}
   setPlace(placeOf(name,la,lo,tz,tz==="Asia/Jerusalem"?"IL":""))},()=>{msg.textContent="Location access is off. Allow it in your browser, or search above."},{enableHighAccuracy:true,timeout:12000,maximumAge:3e5})};
+
+/* ---- calendar: month grid with Hebrew dates and day markers ---- */
+let CM=null;
+function openC(){CM={y:sel.y,m:sel.m};renderC();$("csheet").classList.add("open");setTimeout(()=>{const b=$("cgrid").querySelector("[aria-selected=true]");(b||$("cX")).focus()},50)}
+function closeC(){$("csheet").classList.remove("open");$("dateMid").focus()}
+function renderC(){const first={y:CM.y,m:CM.m,d:1},n=new Date(Date.UTC(CM.y,CM.m,0)).getUTCDate(),last={y:CM.y,m:CM.m,d:n},T=todayIn(L.tz);
+ $("cM").textContent=gdate(first,{month:"long",year:"numeric"});
+ const h1=hdate(first).split(" "),h2=hdate(last).split(" ");$("cH").textContent=h1[1]===h2[1]?h1.slice(1).join(" "):h1[1]+(h1[2]!==h2[2]?" "+h1[2]:"")+" – "+h2.slice(1).join(" ");
+ let g=EDS.map(d=>`<span class="cwd${d==="Shab"?" sh":""}">${d==="Shab"?"Shab":d[0]}</span>`).join("");for(let i=0;i<dow(first);i++)g+="<span></span>";
+ for(let d=1;d<=n;d++){const D={y:CM.y,m:CM.m,d},I=info(D,L),hp=hdate(D,1).split(" "),hday=hp[0],first1=/^א׳?$/.test(hday)||hday==="א",mark=I.evs.length>0;
+  const lab=gdate(D,{weekday:"long",month:"long",day:"numeric"})+" · "+hdate(D)+(I.names.length?" · "+I.names.join(", "):"");
+  g+=`<button class="cday${dow(D)===6?" sh":""}${same(D,T)?" today":""}" data-cd="${key(D)}" aria-selected="${same(D,sel)}" aria-label="${esc(lab)}"><b>${d}</b><small class="he">${esc(first1?hp[1]:hday)}</small>${mark?'<i class="cdot"></i>':""}</button>`}
+ $("cgrid").innerHTML=g}
+$("cPrev").onclick=()=>{CM.m--;if(CM.m<1){CM.m=12;CM.y--}renderC()};$("cNext").onclick=()=>{CM.m++;if(CM.m>12){CM.m=1;CM.y++}renderC()};
+$("cToday").onclick=()=>{sel=todayIn(L.tz);closeC();render()};$("cX").onclick=closeC;
+$("csheet").onclick=e=>{if(e.target.id==="csheet"){closeC();return}const b=e.target.closest("[data-cd]");if(b){sel=fromKey(+b.dataset.cd);closeC();render()}};
+$("cgrid").onkeydown=e=>{const b=e.target.closest("[data-cd]");if(!b)return;const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!mv)return;e.preventDefault();const k=fromKey(+b.dataset.cd),D=addD(k,mv);if(D.m!==CM.m){CM={y:D.y,m:D.m};renderC()}const t=$("cgrid").querySelector(`[data-cd="${key(D)}"]`);if(t)t.focus()};
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
 $("locBtn").onclick=openL;
-const pick=e=>{if(e&&e.target&&e.target.closest("#backT")){sel=todayIn(L.tz);render();return}const p=$("dpick");try{p.showPicker()}catch(e){p.focus();p.click()}};$("dateMid").onclick=pick;$("dateMid").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+const pick=e=>{if(e&&e.target&&e.target.closest("#backT")){sel=todayIn(L.tz);render();return}openC()};$("dateMid").onclick=pick;$("dateMid").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
 $("dpick").onchange=e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y){sel={y,m,d};render()}};
-document.addEventListener("keydown",e=>{if($("wsheet").classList.contains("open")){if(e.key==="Escape")closeW();return}if(e.target.id==="hstrip"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openW(sel);return}if($("sheet").classList.contains("open")){if(e.key==="Escape")closeS();return}if($("lsheet").classList.contains("open")){if(e.key==="Escape")closeL();return}if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+document.addEventListener("keydown",e=>{if($("wsheet").classList.contains("open")){if(e.key==="Escape")closeW();return}if(e.target.id==="hstrip"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openW(sel);return}if($("sheet").classList.contains("open")){if(e.key==="Escape")closeS();return}if($("lsheet").classList.contains("open")){if(e.key==="Escape")closeL();return}if($("csheet").classList.contains("open")){if(e.key==="Escape")closeC();return}if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
 document.addEventListener("click",e=>{
  if(e.target.closest("#wxBtn")||e.target.closest("#hstrip")){openW(e.target.closest("#hstrip")?sel:null);return}
  const dt=e.target.closest("[data-det]");if(dt){if(dt.dataset.wd!=null)wDay=+dt.dataset.wd;else{const k=dI(todayIn(L.tz));wDay=k<0?0:k}wMet=dt.dataset.det;wView="det";renderSheet();$("wpanel").scrollTo(0,0);return}
