@@ -636,6 +636,9 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 .koff b{font-size:26px}.koff span{font-size:14px;opacity:.85;max-width:340px}
 .kfoot{font-size:12.5px;color:var(--mut);margin:10px 4px 0;line-height:1.5}.kfoot a{color:var(--acc);font-weight:700;text-decoration:none;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.klive i{animation:none}}
+.kviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kviews a{display:grid;gap:2px;justify-items:center;text-align:center;padding:10px 6px;border-radius:16px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);min-height:56px}
+.kviews a:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}.kviews b{font-size:15px}.kviews small{font-size:11.5px;color:var(--mut)}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -708,7 +711,8 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
     <div class="card kotel">
       <div class="khead"><span class="klive"><i></i>Live</span><b class="he">הכותל המערבי</b><small>Western Wall · Jerusalem · <span id="kTime"></span></small></div>
       <div class="kvid" id="kVid"></div>
-      <p class="kfoot">From the Western Wall Heritage Foundation. The cameras are off on Shabbos and Yom Tov. <a href="https://thekotel.org/en/western-wall/western-wall-cameras/" target="_blank" rel="noopener">More camera angles ›</a></p>
+      <div class="kviews"><a href="https://thekotel.org/en/connect-remotely-to-the-western-wall/#live" target="_blank" rel="noopener"><b class="he">הכותל</b><small>The Holy Wall</small></a><a href="https://thekotel.org/en/connect-remotely-to-the-western-wall/#live" target="_blank" rel="noopener"><b class="he">רחבת התפילה</b><small>Prayer Plaza</small></a><a href="https://thekotel.org/en/connect-remotely-to-the-western-wall/#live" target="_blank" rel="noopener"><b class="he">קשת וילסון</b><small>Wilson's Arch</small></a></div>
+      <p class="kfoot">Live cameras from the Western Wall Heritage Foundation, off on Shabbos and Yom Tov. <a href="https://thekotel.org/en/connect-remotely-to-the-western-wall/#live" target="_blank" rel="noopener">Open thekotel.org ›</a></p>
     </div>
   </section>
 
@@ -1398,7 +1402,7 @@ function renderKotel(){const v=$("kVid");if(!v)return;$("kTime").textContent=new
 // several Kotel streams; if YouTube reports one unavailable, move to the next
 const KSOURCES=[{list:null,ch:KOTEL_CH},{v:"AKGqd20ik_A"},{v:"FtI4lVfYov4"}];let KSRC=0,KPLAYER=null;
 function kotelFail(){const v=$("kVid");v.dataset.s="fail";document.querySelector(".klive").hidden=true;
- v.innerHTML=`<div class="koff"><span>The live camera isn't streaming right now. Watch it on the Western Wall Heritage Foundation's site.</span><a class="kbtn" href="https://thekotel.org/en/western-wall/western-wall-cameras/" target="_blank" rel="noopener">Open live cameras ›</a><button class="kretry" id="kRetry">Try again</button></div>`;
+ v.innerHTML=`<div class="koff"><span>The live camera isn't streaming right now. Watch it on the Western Wall Heritage Foundation's site.</span><a class="kbtn" href="https://thekotel.org/en/connect-remotely-to-the-western-wall/#live" target="_blank" rel="noopener">Open live cameras ›</a><button class="kretry" id="kRetry">Try again</button></div>`;
  $("kRetry").onclick=()=>{v.dataset.s="";renderKotel()}}
 function kotelPlay(){const v=$("kVid");if(KSRC>=KSOURCES.length){kotelFail();return}const src=KSOURCES[KSRC];
  v.innerHTML=`<div id="kPlayer"></div>`;
