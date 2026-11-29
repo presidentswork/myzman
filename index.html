@@ -244,6 +244,25 @@ body[data-v=vZ] .axis{bottom:50px}
  .skyHero{max-width:720px}
  body[data-v=vZ] #col1{top:72px}
 }
+
+/* ---- v9: animated sky with live weather ---- */
+.sky svg{z-index:1}.skyIn,.axis{z-index:3}
+.wx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.wx canvas{position:absolute;inset:0;width:100%;height:100%}
+.haze{position:absolute;inset:0;opacity:0;transition:opacity 3s;background:linear-gradient(180deg,rgba(118,122,132,.62) 0,rgba(140,142,150,.42) 60%,rgba(160,160,166,.1) 100%)}
+.dark .haze{background:linear-gradient(180deg,rgba(40,42,56,.7) 0,rgba(60,62,76,.45) 60%,rgba(60,62,76,.1) 100%)}
+.haze.fog{background:linear-gradient(180deg,rgba(220,220,222,.25) 0,rgba(235,235,236,.75) 78%,rgba(240,240,240,.85) 100%)}
+.cloud{position:absolute;left:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,var(--a)) 0,rgba(255,255,255,calc(var(--a)*.55)) 55%,rgba(255,255,255,0) 100%);animation:drift var(--d) linear infinite;animation-delay:var(--dl)}
+.dark .cloud{background:radial-gradient(closest-side,rgba(150,150,175,var(--a)) 0,rgba(120,120,150,calc(var(--a)*.5)) 55%,rgba(120,120,150,0) 100%)}
+.cloud.grey{background:radial-gradient(closest-side,rgba(205,207,214,var(--a)) 0,rgba(190,192,200,calc(var(--a)*.6)) 55%,rgba(190,192,200,0) 100%)}
+@keyframes drift{from{transform:translateX(-50vw)}to{transform:translateX(120vw)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.flash.on{animation:flash 7s infinite}
+@keyframes flash{0%,91%,95%,100%{opacity:0}92%{opacity:.55}93%{opacity:.1}94%{opacity:.4}}
+.tw{animation:tw var(--t) ease-in-out infinite alternate;animation-delay:var(--td)}
+@keyframes tw{to{opacity:.15}}
+.sunwrap{transition:opacity 2s}
+@media(prefers-reduced-motion:reduce){.cloud,.tw,.flash.on{animation:none}.cloud{transform:translateX(var(--x0))}}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -255,7 +274,7 @@ body[data-v=vZ] .axis{bottom:50px}
   <button class="cb" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
-<div class="sky" id="sky"><svg id="arc" role="img" aria-label="The sky right now: the sun or moon in its real position, with today's zmanim on the sun's path"></svg>
+<div class="sky" id="sky"><div class="wx" id="wx" aria-hidden="true"><div class="haze" id="haze"></div><div id="clouds"></div><canvas id="precip"></canvas><div class="flash" id="flash"></div></div><svg id="arc" role="img" aria-label="The sky right now: the sun or moon in its real position, with today's zmanim on the sun's path"></svg>
   <div class="skyIn"><i id="sentinel" style="display:block;height:1px"></i><h1 id="title">MyZman</h1>
     <section id="vZtop" class="skyHero">
       <div class="hrow"><span class="lbl" id="hLbl">Next zman</span><span class="cd" id="hCd"></span></div>
@@ -449,12 +468,12 @@ function phase(now,Z){const g=id=>Z.find(z=>z.id===id).t,al=g("alos"),sr=g("netz
 function paint(p){const c=S.sky?SKY[p]:SKY.sunset,r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3])}
 
 /* ---- state ---- */
-let L=loc(),sel=todayIn(L.tz),view="vZ",fired=new Set(),upN=40,CUR="day";
+let L=loc(),sel=todayIn(L.tz),view="vZ",fired=new Set(),upN=40,CUR="day",WX=null;
 function nextZ(now){const T=todayIn(L.tz);return[...zmanim(T,L),...zmanim(addD(T,1),L)].filter(z=>!isNaN(z.t)).find(z=>z.t>now)}
 
 function render(){
  L=loc();const now=Date.now(),T=todayIn(L.tz),isT=same(sel,T),Z=zmanim(sel,L),w=dow(sel),I=info(sel,L);
- CUR=phase(now,isT?Z:zmanim(T,L));paint(CUR);$("locLine").innerHTML=esc(L.name)+" · <span class=\"he\">"+esc(hdate(T))+"</span>";
+ CUR=phase(now,isT?Z:zmanim(T,L));paint(CUR);$("locLine").innerHTML=esc(L.name)+" · <span class=\"he\">"+esc(hdate(T))+"</span>"+(WX?" · "+esc(WX.label)+" "+Math.round(WX.temp)+"°":"");
  $("dLine").textContent=EDAY[w]+" · "+hdate(sel);
  const tzn=new Intl.DateTimeFormat("en-US",{timeZone:L.tz,timeZoneName:"short"}).formatToParts(new Date(Date.UTC(sel.y,sel.m-1,sel.d,12))).find(p=>p.type==="timeZoneName").value;
  const rel=diff(sel,T);$("dSub").textContent=(rel===0?"Today":rel===1?"Tomorrow":rel===-1?"Yesterday":gdate(sel,{month:"short",day:"numeric",year:sel.y!==T.y?"numeric":undefined}))+" · "+L.name+" · "+tzn;
@@ -511,16 +530,16 @@ function drawArc(Z,now){const s=$("arc"),W=s.clientWidth,H=s.clientHeight;if(!W)
  <mask id="mm"><rect width="${W}" height="${H}" fill="black"/><circle id="mc" r="17" fill="white"/><circle id="ms" r="17" fill="black"/></mask></defs>
  <rect width="${W}" height="${H}" fill="url(#sk)"/>`;
  // stars for night, dusk and dawn
- const so={night:.85,dusk:.45,dawn:.35}[CUR]||0;if(so){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*(hy-40),r=rnd()*1.3+.4;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(so*(.35+rnd()*.65)).toFixed(2)}"/>`}}
+ const so=({night:.85,dusk:.45,dawn:.35}[CUR]||0)*(WX?Math.max(0,1-WX.cover/85):1);if(so){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*(hy-40),r=rnd()*1.3+.4;o+=`<circle class="tw" style="--t:${(2+rnd()*4).toFixed(1)}s;--td:-${(rnd()*6).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" fill-opacity="${(so*(.35+rnd()*.65)).toFixed(2)}"/>`}}
  o+=`<path d="${path(sr,ss)}" fill="none" stroke="${ink}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
  const p=now?(now-sr)/(ss-sr):-1;if(p>0)o+=`<path d="${path(sr,Math.min(now,ss))}" fill="none" stroke="${ink}" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`;
  o+=Z.filter(x=>x.t>sr&&x.t<ss&&(["shmaG","tfilaG","chatzos","mg","plag"].includes(x.id)||x.sp)).map(x=>{const[cx,cy]=P(x.t);return`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${now&&x.t<=now?ink:"none"}" stroke="${x.sp?acc:ink}" stroke-opacity=".8" stroke-width="2"><title>${esc(x.en)}</title></circle>`}).join("");
  if(now&&p>=0&&p<=1){const[cx,cy]=P(now),col={morn:"#ffe2a8",gold:"#ffcf86",sunset:"#ffb069"}[CUR]||"#fff4d6";
-  o+=`<circle class="halo" cx="${cx}" cy="${cy}" r="70" fill="url(#glow)"/><circle cx="${cx}" cy="${cy}" r="18" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`}
+  o+=`<g class="sunwrap" opacity="${WX?Math.max(.3,1-WX.cover/140).toFixed(2):1}"><circle class="halo" cx="${cx}" cy="${cy}" r="70" fill="url(#glow)"/><circle cx="${cx}" cy="${cy}" r="18" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></g>`}
  else if(now){// moon, lit by the Hebrew date
   const dd=HC?hd(todayIn(L.tz)).getDate():15,k=((dd-1)%29.53)/29.53,mx=W*.8,my=Math.max(96,top-10)+(CUR==="night"?0:20),off=k<=.5?-68*k:68*(1-k);
   o=o.replace('id="mc" r="17"',`id="mc" cx="${mx}" cy="${my}" r="17"`).replace('id="ms" r="17"',`id="ms" cx="${mx+off*(k<=.5?1:1)}" cy="${my}" r="${k>.47&&k<.53?0:17.5}"`);
-  o+=`<circle cx="${mx}" cy="${my}" r="40" fill="url(#glow)" opacity=".35"/><circle cx="${mx}" cy="${my}" r="17" fill="#f3ecdc" opacity=".14"/><rect width="${W}" height="${H}" fill="#f6efe0" mask="url(#mm)"/>`;
+  o+=`<circle cx="${mx}" cy="${my}" r="40" fill="url(#glow)" opacity=".35"/><circle cx="${mx}" cy="${my}" r="17" fill="#f3ecdc" opacity=".14"/><rect width="${W}" height="${H}" fill="#f6efe0" mask="url(#mm)" opacity="${WX?Math.max(.25,1-WX.cover/120).toFixed(2):1}"/>`;
   if(CUR==="dawn"||CUR==="dusk"){const ex=CUR==="dawn"?x0:x1;o+=`<circle cx="${ex}" cy="${hy+10}" r="120" fill="url(#glow)" opacity=".7"/>`}}
  // layered hills settle into the page ground
  o+=`<path d="M0 ${hy-4} C ${W*.22} ${hy-30}, ${W*.42} ${hy+6}, ${W*.62} ${hy-16} S ${W*.9} ${hy-8}, ${W} ${hy-20} V ${H} H 0 Z" fill="${ink}" opacity=".07"/>
@@ -567,6 +586,32 @@ function drawCompass(){const s=$("cmp"),W=s.clientWidth,H=s.clientHeight;if(!W)r
  $("brg").innerHTML=`<div><b style="color:var(--acc)">${Math.round(gc)}°</b><small class="he">מעגל גדול · הדרך הקצרה ביותר</small><small>Great circle ≈ ${card16(gc)} · HaRav Yechiel A. Zilber and others</small></div>
  <div><b>${Math.round(rl)}°</b><small class="he">קו רומב · כיוון מצפן קבוע</small><small>Rhumb line ≈ ${card16(rl)} · HaRav Yisroel Belsky and others</small></div>`}
 
+
+/* ---- live weather (Open-Meteo, no key). Falls back to a clear sky when it can't be reached. ---- */
+const WXK=c=>c<=1?["clear","Clear"]:c===2?["partly","Partly cloudy"]:c===3?["cloudy","Cloudy"]:c===45||c===48?["fog","Fog"]:c>=51&&c<=57?["drizzle","Drizzle"]:(c>=61&&c<=67)||(c>=80&&c<=82)?["rain","Rain"]:(c>=71&&c<=77)||c===85||c===86?["snow","Snow"]:c>=95?["storm","Thunderstorm"]:["cloudy","Cloudy"];
+async function loadWx(){const f=L.tz.startsWith("America/")&&!L.tz.includes("Sao_Paulo"),k="myzman-wx-"+L.lat.toFixed(2)+","+L.lon.toFixed(2)+(f?"F":"C");
+ try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.at<15*6e4){WX=c.wx;applyWx();render();return}}catch(e){}
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,weather_code,cloud_cover,precipitation&temperature_unit=${f?"fahrenheit":"celsius"}&timezone=auto`);
+  const j=await r.json(),cur=j.current;if(!cur)throw 0;const[kind,label]=WXK(cur.weather_code);
+  WX={kind,label,temp:cur.temperature_2m,cover:cur.cloud_cover??0,precip:cur.precipitation??0};try{localStorage.setItem(k,JSON.stringify({at:Date.now(),wx:WX}))}catch(e){}
+ }catch(e){WX=null}
+ applyWx();render()}
+let wxKey="",pAnim=0;
+function applyWx(){const k=WX?WX.kind+Math.round(WX.cover/20):"none";if(k===wxKey)return;wxKey=k;
+ const kind=WX?WX.kind:"clear",cover=WX?WX.cover:0,heavy=["cloudy","rain","drizzle","snow","storm"].includes(kind);
+ const hz=$("haze");hz.classList.toggle("fog",kind==="fog");hz.style.opacity=kind==="fog"?1:heavy?Math.min(1,cover/100):cover>40?(cover-40)/150:0;
+ const n=kind==="clear"?(cover>25?2:0):kind==="partly"?4:kind==="fog"?3:7;let h="",seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<n;i++){const w=220+rnd()*260,d=70+rnd()*90;h+=`<div class="cloud${heavy?" grey":""}" style="top:${(8+rnd()*48).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w*.38).toFixed(0)}px;--a:${(heavy?.55:.42+rnd()*.25).toFixed(2)};--d:${d.toFixed(0)}s;--dl:-${(rnd()*d).toFixed(0)}s;--x0:${(rnd()*90).toFixed(0)}vw"></div>`}
+ $("clouds").innerHTML=h;$("flash").classList.toggle("on",kind==="storm");
+ cancelAnimationFrame(pAnim);startPrecip(kind==="rain"||kind==="storm"?"rain":kind==="drizzle"?"drizzle":kind==="snow"?"snow":"")}
+function startPrecip(type){const c=$("precip"),x=c.getContext("2d");const fit=()=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio};fit();x.clearRect(0,0,c.width,c.height);if(!type)return;
+ const still=matchMedia("(prefers-reduced-motion: reduce)").matches,dp=devicePixelRatio,N=type==="snow"?90:type==="drizzle"?70:150;
+ const P=Array.from({length:N},()=>({x:Math.random()*c.width,y:Math.random()*c.height,v:type==="snow"?(.4+Math.random()*.8)*dp:(type==="drizzle"?5:9+Math.random()*5)*dp,r:(type==="snow"?1.2+Math.random()*2.2:1)*dp,s:Math.random()*6}));
+ const draw=()=>{if(c.width!==c.clientWidth*dp)fit();x.clearRect(0,0,c.width,c.height);
+  if(type==="snow"){x.fillStyle="rgba(255,255,255,.85)";for(const p of P){x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();if(!still){p.y+=p.v;p.s+=.02;p.x+=Math.sin(p.s)*.5*dp;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}}}}
+  else{x.strokeStyle=document.documentElement.classList.contains("dark")?"rgba(200,210,235,.45)":"rgba(255,255,255,.55)";x.lineWidth=dp;x.beginPath();
+   for(const p of P){const l=type==="drizzle"?6*dp:14*dp;x.moveTo(p.x,p.y);x.lineTo(p.x-l*.18,p.y+l);if(!still){p.y+=p.v;p.x-=p.v*.18;if(p.y>c.height){p.y=-20;p.x=Math.random()*(c.width+60)}}}x.stroke()}
+  if(!still)pAnim=requestAnimationFrame(draw)};draw()}
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
@@ -585,14 +630,14 @@ $("loc").innerHTML=LOCS.map((l,i)=>`<option value="${i}">${l[0]}</option>`).join
 $("tzi").innerHTML=ZONES.map(z=>`<option>${z}</option>`).join("");
 function openS(){$("loc").value=S.loc;$("custom").hidden=S.loc!=="c";$("lat").value=S.lat;$("lon").value=S.lon;$("tzi").value=S.tz;$("il").checked=S.il;$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("sky").checked=S.sky;$("sheet").classList.add("open");$("loc").focus()}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
-const changed=()=>{IC.clear();save();render()};
+const changed=()=>{IC.clear();save();render();wxKey="";loadWx()};
 $("setBtn").onclick=openS;$("xBtn").onclick=closeS;$("doneBtn").onclick=closeS;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeS()};
 $("loc").onchange=e=>{S.loc=e.target.value==="c"?"c":+e.target.value;$("custom").hidden=S.loc!=="c";sel=todayIn(loc().tz);changed()};
 ["lat","lon"].forEach(k=>$(k).oninput=e=>{S[k]=e.target.value;changed()});
 $("tzi").onchange=e=>{S.tz=e.target.value;changed()};$("il").onchange=e=>{S.il=e.target.checked;changed()};$("cand").onchange=e=>{S.cand=e.target.value;changed()};
 ["secs","h24","sky"].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;changed()});
 const ro=new ResizeObserver(()=>render());ro.observe($("sky"));ro.observe($("vZtop"));ro.observe($("cmp"));
-render();setTimeout(()=>document.documentElement.classList.add("live"),60);setInterval(render,15000);
+render();applyWx();loadWx();setTimeout(()=>document.documentElement.classList.add("live"),60);setInterval(render,15000);setInterval(loadWx,15*6e4);
 }
 </script>
 </body>
