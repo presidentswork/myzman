@@ -440,6 +440,15 @@ html{background:#151a36}body{background:transparent}
 .skyHero .hcol .en{margin:0;text-align:right;align-self:stretch;font-size:13.5px;line-height:1.35}
 .skyHero .big time{flex:none}
 .skyHero .big time.long{font-size:clamp(54px,15vw,96px)}
+
+.uc{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:0;align-items:start}
+.uc>*:not(.ctile){grid-column:2}
+.uc>.ctile{grid-column:1;grid-row:1/span 30;align-self:start}
+.ctile{display:grid;justify-items:center;align-content:center;width:64px;height:66px;border-radius:16px;background:#fbf8f3;color:#15110d;box-shadow:0 4px 14px rgba(0,0,0,.18);line-height:1;padding:6px 2px}
+.ctile small{font-size:11.5px;font-weight:700;color:#c0392b;margin-bottom:3px;white-space:nowrap}
+.ctile b{font-size:25px;font-weight:600;letter-spacing:-.01em}
+.ctile em{font-style:normal;font-size:10.5px;font-weight:600;color:#6b5f55;margin-top:3px;white-space:nowrap}
+.uc .top{flex-wrap:wrap;row-gap:2px}.uc .top b{min-width:0}.uc .top small{flex:none;margin-inline-start:auto}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -757,6 +766,7 @@ function renderWeek(T){const cols=[["alos","עלות"],["netz","הנץ"],["shmaG
  $("wk").innerHTML=h+"</tbody>"}
 
 // upcoming: every Shabbos, Yom Tov, fast, Rosh Chodesh, Chanukah and Omer milestone ahead
+const calTile=D=>{const p=hdate(D,1).split(" ");return`<span class="ctile he" aria-hidden="true"><small>${HDAY[dow(D)]}</small><b>${esc(p[0])}</b><em>${esc(p.slice(1).join(" "))}</em></span>`};
 function renderUp(T){const out=[];let i=0,D=sel;const DS=["יום א׳","יום ב׳","יום ג׳","יום ד׳","יום ה׳","ערב שבת","שבת"];
  const tline=(d,xs,lab)=>`<div class="tday he">${lab?`<div class="dy">${esc(DS[dow(d)])}</div>`:""}${xs.map(x=>`<div class="ti"><span>${esc(x.he)}${x.hn&&!/\d/.test(x.hn)?` <small>${esc(x.hn)}</small>`:""}</span><b>${txt(x.t,x.r,L)}</b></div>`).join("")}</div>`;
  while(out.length<upN&&i<500){const I=info(D,L),w=dow(D),Z=zmanim(D,L);
@@ -765,12 +775,12 @@ function renderUp(T){const out=[];let i=0,D=sel;const DS=["יום א׳","יום 
   if(sp&&diff(D,sp.s)>=0&&diff(sp.e,D)>=0){const days=[];for(let d=D;diff(d,sp.e)<=0;d=addD(d,1))days.push(d);
    const names=[spanTitle(sp)];days.forEach(d=>info(d,L).evs.forEach(e=>{const f=e.getFlags();if(f&(F.CHAG|F.EREV|F.LIGHT_CANDLES|F.LIGHT_CANDLES_TZEIS|F.YOM_TOV_ENDS))return;let n=e.render("he-x-NoNikud");if(/^חנוכה/.test(n))n="חנוכה";if(!names.some(m=>m.includes(n)))names.push(n)}));
    const range=days.length>1?gdate(days[0],{weekday:"short",month:"short",day:"numeric"})+" – "+gdate(sp.e,{weekday:"short",month:"short",day:"numeric"}):gdate(D,{weekday:"short",month:"short",day:"numeric"});
-   out.push(`<button class="card uc" data-d="${key(days[0])}" data-go="1" dir="rtl"><div class="top"><b class="he">${esc(names.join(" · "))}</b><small dir="ltr">${range}</small></div><div class="sub he">${esc(hdate(days[0],1))}${days.length>1?" – "+esc(hdate(sp.e)):" "+esc(hdate(D).split(" ").pop())}</div>`+
+   out.push(`<button class="card uc" data-d="${key(days[0])}" data-go="1" dir="rtl">${calTile(days[0])}<div class="top"><b class="he">${esc(names.join(" · "))}</b><small dir="ltr">${range}</small></div><div class="sub he">${esc(hdate(days[0],1))}${days.length>1?" – "+esc(hdate(sp.e)):" "+esc(hdate(D).split(" ").pop())}</div>`+
     days.map(d=>{const xs=zmanim(d,L).filter(x=>x.sp&&x.id!=="omer");return xs.length?tline(d,xs,days.length>1):""}).join("")+`</button>`);
    i+=days.length;D=addD(sp.e,1);continue}
   if(w===6||I.evs.length){const times=Z.filter(x=>x.sp&&x.id!=="omer");
    const title=[I.par&&"שבת "+I.par,...I.names].filter(Boolean).join(" · ")||(w===6?"שבת קודש":"");
-   out.push(`<button class="card uc" data-d="${key(D)}" data-go="1" dir="rtl"><div class="top"><b class="he">${esc(title)}</b><small dir="ltr">${gdate(D,{weekday:"short",month:"short",day:"numeric"})}</small></div><div class="sub he">${HDAY[w]} · ${esc(hdate(D))}</div>${times.length?tline(D,times,0):""}</button>`)}
+   out.push(`<button class="card uc" data-d="${key(D)}" data-go="1" dir="rtl">${calTile(D)}<div class="top"><b class="he">${esc(title)}</b><small dir="ltr">${gdate(D,{weekday:"short",month:"short",day:"numeric"})}</small></div><div class="sub he">${HDAY[w]} · ${esc(hdate(D))}</div>${times.length?tline(D,times,0):""}</button>`)}
   D=addD(D,1);i++}
  $("up").innerHTML=out.join("")}
 
