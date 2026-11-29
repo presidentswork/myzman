@@ -562,6 +562,34 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 }
 @media(min-width:1100px){
 @media(min-width:1500px){.up{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{max-width:1320px}}}
+
+/* ---- desktop: paged day strip, full-width top on other tabs, one-column Upcoming ---- */
+.sarr{display:none}
+@media(min-width:1100px){
+ .stripw{display:flex;align-items:center;gap:6px;margin-top:12px}
+ .stripw .strip{flex:1;padding:0;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+ .strip button{scroll-snap-align:start;flex:0 0 calc((100% - 18px)/4)!important;padding-inline:4px!important}
+ body:not([data-v=vZ]) .strip button{flex-basis:calc((100% - 60px)/11)!important}
+ .sarr{display:grid;place-items:center;flex:none;width:34px;height:44px;border-radius:12px;font-size:24px;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+ .sarr:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+ body:not([data-v=vZ]) #dateBox{max-width:none!important}
+ .up{grid-template-columns:1fr!important}
+ .uc{grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr)!important;grid-auto-flow:row dense;column-gap:28px!important;padding:18px 24px!important}
+ .uc>.top,.uc>.sub{grid-column:2!important}
+ .uc>.tdays{grid-column:3!important;grid-row:1/span 3;align-self:stretch;padding-inline-start:24px;border-inline-start:1px solid var(--line)}
+ .uc>.tdays>.tday:first-child{margin-top:0}
+ .uc>.top{grid-row:1}.uc>.sub{grid-row:2;align-self:start}
+ /* weather pop-up: options as a sidebar menu */
+ .wpanel{width:min(1000px,calc(100vw - 340px))!important}
+ .wpanel .wwrap{max-width:none}
+ #wdet{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:28px}
+ #wdet>*{grid-column:2}
+ #wdet>.wmet{grid-column:1;grid-row:1/span 30;align-self:start;position:sticky;top:8px;flex-direction:column;overflow:visible;gap:4px;margin-top:6px!important;padding:8px;border-radius:22px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+ #wdet>.wmet button{justify-content:flex-start;width:100%;background:none;border-radius:14px;padding:11px 14px;min-height:46px}
+ #wdet>.wmet button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+ #wdet>.wmet button[aria-selected=true]{background:var(--acc);color:#fff}
+ .uc .top b{font-size:20px}
+}
 [hidden]{display:none!important}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 </style>
@@ -596,7 +624,7 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
       <button class="ar" id="next" aria-label="Next day">&#8250;</button>
       <input type="date" id="dpick" aria-hidden="true" tabindex="-1">
     </div>
-    <div class="strip" id="strip" aria-label="Days"></div>
+    <div class="stripw"><button class="sarr" id="sPrev" aria-label="Earlier days">&#8249;</button><div class="strip" id="strip" aria-label="Days"></div><button class="sarr" id="sNext" aria-label="Later days">&#8250;</button></div>
   </div>
   <div id="vZside">
     <div class="card hstrip" id="hstrip" role="button" tabindex="0" aria-label="Open the hourly forecast" hidden></div>
@@ -897,11 +925,11 @@ function renderUp(T){const out=[];let i=0,D=sel;const DS=["יום א׳","יום 
    const names=[spanTitle(sp)];days.forEach(d=>info(d,L).evs.forEach(e=>{const f=e.getFlags();if(f&(F.CHAG|F.EREV|F.LIGHT_CANDLES|F.LIGHT_CANDLES_TZEIS|F.YOM_TOV_ENDS))return;let n=e.render("he-x-NoNikud");if(/^חנוכה/.test(n))n="חנוכה";if(!names.some(m=>m.includes(n)))names.push(n)}));
    const range=days.length>1?gdate(days[0],{weekday:"short",month:"short",day:"numeric"})+" – "+gdate(sp.e,{weekday:"short",month:"short",day:"numeric"}):gdate(D,{weekday:"short",month:"short",day:"numeric"});
    out.push(`<button class="card uc" data-d="${key(days[0])}" data-go="1" dir="rtl">${calTile(days[0])}<div class="top"><b class="he">${esc(names.join(" · "))}</b><small dir="ltr">${range}</small></div><div class="sub he">${esc(hdate(days[0],1))}${days.length>1?" – "+esc(hdate(sp.e)):" "+esc(hdate(D).split(" ").pop())}</div>`+
-    days.map(d=>{const xs=zmanim(d,L).filter(x=>x.sp&&x.id!=="omer");return xs.length?tline(d,xs,days.length>1):""}).join("")+`</button>`);
+    `<div class="tdays">`+days.map(d=>{const xs=zmanim(d,L).filter(x=>x.sp&&x.id!=="omer");return xs.length?tline(d,xs,days.length>1):""}).join("")+`</div></button>`);
    i+=days.length;D=addD(sp.e,1);continue}
   if(w===6||I.evs.length){const times=Z.filter(x=>x.sp&&x.id!=="omer");
    const title=[I.par&&"שבת "+I.par,...I.names].filter(Boolean).join(" · ")||(w===6?"שבת קודש":"");
-   out.push(`<button class="card uc" data-d="${key(D)}" data-go="1" dir="rtl">${calTile(D)}<div class="top"><b class="he">${esc(title)}</b><small dir="ltr">${gdate(D,{weekday:"short",month:"short",day:"numeric"})}</small></div><div class="sub he">${HDAY[w]} · ${esc(hdate(D))}</div>${times.length?tline(D,times,0):""}</button>`)}
+   out.push(`<button class="card uc" data-d="${key(D)}" data-go="1" dir="rtl">${calTile(D)}<div class="top"><b class="he">${esc(title)}</b><small dir="ltr">${gdate(D,{weekday:"short",month:"short",day:"numeric"})}</small></div><div class="sub he">${HDAY[w]} · ${esc(hdate(D))}</div>${times.length?`<div class="tdays">${tline(D,times,0)}</div>`:""}</button>`)}
   D=addD(D,1);i++}
  $("up").innerHTML=out.join("")}
 
@@ -1295,6 +1323,7 @@ function drawTip(){const g=$("arcTip");if(!g||!ARC)return;g.innerHTML="";if(!TIP
  const tt=g.querySelectorAll("text"),b1=tt[0].getBBox(),b2=tt[1].getBBox(),w=Math.max(b1.width,b2.width)+26,h=b2.y+b2.height-b1.y+16;let rx=x-w/2;rx=Math.max(8,Math.min(ARC.W-w-8,rx));const dx=rx-(x-w/2);
  tt.forEach(t=>t.setAttribute("x",x+dx));const r=g.querySelector("rect");let ry=b1.y-8;if(ry<4){const sh=4-ry;ry=4;tt.forEach(t=>t.setAttribute("y",+t.getAttribute("y")+sh))}r.setAttribute("x",rx);r.setAttribute("y",ry);r.setAttribute("width",w);r.setAttribute("height",h)}
 $("dGo").onclick=startCompass;document.querySelectorAll("[data-dm]").forEach(x=>x.onclick=()=>{S.dirm=x.dataset.dm;save();drawCompass()});
+$("sPrev").onclick=()=>$("strip").scrollBy({left:-$("strip").clientWidth,behavior:"smooth"});$("sNext").onclick=()=>$("strip").scrollBy({left:$("strip").clientWidth,behavior:"smooth"});
 /* ---- events ---- */
 const fromKey=k=>({y:Math.floor(k/1e4),m:Math.floor(k/100)%100,d:k%100});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};$("next").onclick=()=>{sel=addD(sel,1);render()};
