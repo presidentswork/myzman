@@ -111,7 +111,10 @@ tbody tr{cursor:pointer}
 .uc .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .uc .top b{font-size:20px;font-weight:800}.uc .top small{color:var(--mut);font-size:13px;white-space:nowrap}
 .uc .tt{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:flex-end;margin-top:6px;font-size:15px}
-.uc .tt span{white-space:nowrap}.uc .tt b{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;margin-inline-start:6px}
+.uc .tt span{white-space:nowrap}.tday{margin-top:10px}.tday .dy{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.ti{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:16px}
+.ti small{color:var(--mut);font-size:13px}.ti b{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uc .tt b{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;margin-inline-start:6px}
 .uc .sub{font-size:14px;color:var(--mut);margin-top:2px}
 .more{display:block;margin:14px auto 0;padding:12px 22px;border-radius:999px;background:var(--card2);font-weight:600;min-height:44px}
 .dir{padding:22px;margin-top:6px;text-align:center}
@@ -247,7 +250,7 @@ body[data-v=vZ] .axis{bottom:50px}
 </head>
 <body data-v="vZ">
 <header class="bar" id="bar">
-  <button class="cb" id="nowBtn" aria-label="Go to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10" opacity=".45"/><path id="hand" d="M12 12 L12 5" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button>
+  <button class="cb" id="nowBtn" aria-label="Go to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10" opacity=".45"/><path id="hand" d="M12 12 L12 7" stroke-width="2.4" stroke-linecap="round"/><path id="hand2" d="M12 12 L12 4" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></button>
   <h2 id="barTitle">MyZman</h2>
   <button class="cb" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -485,7 +488,7 @@ function render(){
  if(view==="vW")renderWeek(T);if(view==="vU")renderUp(T);if(view==="vD")drawCompass();
  $("note").innerHTML=`${esc(L.name)} · ${L.lat.toFixed(4)}, ${L.lon.toFixed(4)} · sea level${L.il?" · Israel calendar":" · Diaspora calendar"}<br>Sunrise and sunset assume a clear horizon. Don't rely on a zman to the last moment.${HC?"":"<br>Holiday calendar didn't load, so only Shabbos is shown."}`;
  const hr=+new Intl.DateTimeFormat("en-US",{timeZone:L.tz,hour:"numeric",hour12:false}).format(new Date())%12,mi=new Date().getMinutes(),a=(hr+mi/60)*30*R;
- $("hand").setAttribute("d",`M12 12 L${(12+6*Math.sin(a)).toFixed(2)} ${(12-6*Math.cos(a)).toFixed(2)}`);
+ $("hand").setAttribute("d",`M12 12 L${(12+4.6*Math.sin(a)).toFixed(2)} ${(12-4.6*Math.cos(a)).toFixed(2)}`);const m2=mi*6*R;$("hand2").setAttribute("d",`M12 12 L${(12+7.2*Math.sin(m2)).toFixed(2)} ${(12-7.2*Math.cos(m2)).toFixed(2)}`);
 }
 
 // the Shabbos / Yom Tov this week: from the first candle lighting through its ending
@@ -495,7 +498,7 @@ function spanTitle(sp){const names=[];let par="";for(let D=sp.s;diff(D,sp.e)<=0;
  return names.length?names.join(" · "):"שבת "+(par||"קודש")}
 function renderShab(T){const sp=span(sel);if(!sp){$("shab").hidden=true;return}$("shab").hidden=false;
  const rows=[];for(let D=sp.s;diff(D,sp.e)<=0;D=addD(D,1)){const z=zmanim(D,L),day=EDS[dow(D)];
-  z.filter(x=>x.id==="candles"||x.end).forEach(x=>rows.push(`<div class="srow" dir="rtl"><span class="he">${esc(x.he)}${x.hn&&x.end?`<small>${esc(x.hn)}</small>`:""}</span><time><small>${day}</small>${fmt(x.t,x.r,L)}</time></div>`))}
+  z.filter(x=>x.id==="candles"||x.end||x.id==="chanukah").forEach(x=>rows.push(`<div class="srow" dir="rtl"><span class="he">${esc(x.he)}${x.hn&&(x.end||x.id==="chanukah")?`<small>${esc(x.hn)}</small>`:""}</span><time><small>${day}</small>${fmt(x.t,x.r,L)}</time></div>`))}
  const range=same(sp.s,sp.e)?gdate(sp.s,{weekday:"short",month:"short",day:"numeric"}):gdate(sp.s,{month:"short",day:"numeric"})+" – "+gdate(sp.e,{month:"short",day:"numeric"});
  $("shab").innerHTML=`<div class="t" dir="rtl"><span class="he">${esc(spanTitle(sp))}</span><small dir="ltr">${range}</small></div>`+rows.join("")}
 
@@ -534,10 +537,20 @@ function renderWeek(T){const cols=[["alos","עלות"],["netz","הנץ"],["shmaG
  $("wk").innerHTML=h+"</tbody>"}
 
 // upcoming: every Shabbos, Yom Tov, fast, Rosh Chodesh, Chanukah and Omer milestone ahead
-function renderUp(T){const out=[];let i=0,D=sel;while(out.length<upN&&i<500){const I=info(D,L),w=dow(D);
-  const keep=w===6||I.evs.length;if(keep){const Z=zmanim(D,L),times=Z.filter(x=>x.sp&&x.id!=="omer");
+function renderUp(T){const out=[];let i=0,D=sel;const DS=["יום א׳","יום ב׳","יום ג׳","יום ד׳","יום ה׳","ערב שבת","שבת"];
+ const tline=(d,xs,lab)=>`<div class="tday he">${lab?`<div class="dy">${esc(DS[dow(d)])}</div>`:""}${xs.map(x=>`<div class="ti"><span>${esc(x.he)}${x.hn&&!/\d/.test(x.hn)?` <small>${esc(x.hn)}</small>`:""}</span><b>${txt(x.t,x.r,L)}</b></div>`).join("")}</div>`;
+ while(out.length<upN&&i<500){const I=info(D,L),w=dow(D),Z=zmanim(D,L);
+  // a Shabbos or Yom Tov is one card, from candle lighting through its ending
+  const sp=Z.some(x=>x.id==="candles"||x.end)?span(D):null;
+  if(sp&&diff(D,sp.s)>=0&&diff(sp.e,D)>=0){const days=[];for(let d=D;diff(d,sp.e)<=0;d=addD(d,1))days.push(d);
+   const names=[spanTitle(sp)];days.forEach(d=>info(d,L).evs.forEach(e=>{const f=e.getFlags();if(f&(F.CHAG|F.EREV|F.LIGHT_CANDLES|F.LIGHT_CANDLES_TZEIS|F.YOM_TOV_ENDS))return;let n=e.render("he-x-NoNikud");if(/^חנוכה/.test(n))n="חנוכה";if(!names.some(m=>m.includes(n)))names.push(n)}));
+   const range=days.length>1?gdate(days[0],{weekday:"short",month:"short",day:"numeric"})+" – "+gdate(sp.e,{weekday:"short",month:"short",day:"numeric"}):gdate(D,{weekday:"short",month:"short",day:"numeric"});
+   out.push(`<button class="card uc" data-d="${key(days[0])}" data-go="1" dir="rtl"><div class="top"><b class="he">${esc(names.join(" · "))}</b><small dir="ltr">${range}</small></div><div class="sub he">${esc(hdate(days[0],1))}${days.length>1?" – "+esc(hdate(sp.e)):" "+esc(hdate(D).split(" ").pop())}</div>`+
+    days.map(d=>{const xs=zmanim(d,L).filter(x=>x.sp&&x.id!=="omer");return xs.length?tline(d,xs,days.length>1):""}).join("")+`</button>`);
+   i+=days.length;D=addD(sp.e,1);continue}
+  if(w===6||I.evs.length){const times=Z.filter(x=>x.sp&&x.id!=="omer");
    const title=[I.par&&"שבת "+I.par,...I.names].filter(Boolean).join(" · ")||(w===6?"שבת קודש":"");
-   out.push(`<button class="card uc" data-d="${key(D)}" data-go="1" dir="rtl"><div class="top"><b class="he">${esc(title)}</b><small dir="ltr">${gdate(D,{weekday:"short",month:"short",day:"numeric"})}</small></div><div class="sub he">${HDAY[w]} · ${esc(hdate(D))}</div>${times.length?`<div class="tt he">${times.map(x=>`<span>${esc(x.he)}${x.hn&&!/\d/.test(x.hn)?" "+esc(x.hn):""}<b>${txt(x.t,x.r,L)}</b></span>`).join("")}</div>`:""}</button>`)}
+   out.push(`<button class="card uc" data-d="${key(D)}" data-go="1" dir="rtl"><div class="top"><b class="he">${esc(title)}</b><small dir="ltr">${gdate(D,{weekday:"short",month:"short",day:"numeric"})}</small></div><div class="sub he">${HDAY[w]} · ${esc(hdate(D))}</div>${times.length?tline(D,times,0):""}</button>`)}
   D=addD(D,1);i++}
  $("up").innerHTML=out.join("")}
 
