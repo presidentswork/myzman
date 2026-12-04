@@ -655,7 +655,7 @@ body:not([data-v=vZ]) #dateBox{margin-top:8px}
 @media(max-width:400px){.row{padding-inline-start:4px;gap:6px}.row .nm{font-size:19px}.row time{font-size:21px}h1{font-size:38px}}
 /* ---- Board display: a wall-clock layout (Settings › Layout › Board) ---- */
 #board{position:fixed;inset:0;z-index:8;direction:rtl;overflow:auto;-webkit-overflow-scrolling:touch;font-family:var(--hf),"Heebo",sans-serif;
- --u:min(1vw,1.72vh);--ink:#f4e8d6;--mut:rgba(244,232,214,.62);--acc:#f0c879;--ln:rgba(244,232,214,.5);--fr:rgba(0,0,0,.18);--glow:rgba(255,226,170,.55);
+ --u:calc(min(1vw,1.72vh)*var(--bk,1));--ink:#f4e8d6;--mut:rgba(244,232,214,.62);--acc:#f0c879;--ln:rgba(244,232,214,.5);--fr:rgba(0,0,0,.18);--glow:rgba(255,226,170,.55);
  background:#2f1d13;color:var(--ink);padding:max(calc(var(--u)*2.2),env(safe-area-inset-top)) max(calc(var(--u)*2.6),env(safe-area-inset-right)) max(calc(var(--u)*1.6),env(safe-area-inset-bottom)) max(calc(var(--u)*2.6),env(safe-area-inset-left))}
 #board[hidden]{display:none}
 body.brd{overflow:hidden}
@@ -671,7 +671,7 @@ body.brd.bsky>*:not(#board):not(#bg):not(.sheet):not(script):not(style){visibili
 body.brd::before,body.brd::after{display:none!important}
 #board[data-th=sky][data-bg=smooth]::before{display:none}
 html:not(.dark) #board[data-th=sky]{--ink:#1c1712;--mut:rgba(28,23,18,.6);--acc:#9a5a12;--ln:rgba(0,0,0,.14);--fr:rgba(255,255,255,.3)}
-.bd{min-height:100%;display:grid;grid-template-columns:1fr auto 1fr;column-gap:calc(var(--u)*3)!important;grid-template-areas:"hd hd hd" "am ck pm" "tk tk tk" "ft ft ft";grid-template-rows:auto 1fr auto auto;gap:calc(var(--u)*2.2) calc(var(--u)*3)}
+.bd{min-height:100%;display:grid;grid-template-columns:1fr auto 1fr;column-gap:calc(var(--u)*3)!important;grid-template-areas:"hd hd hd" "am ck pm" "tk tk tk" "ft ft ft";grid-template-rows:auto 1fr auto auto;gap:calc(var(--u)*1.6) calc(var(--u)*3)}
 .bf{position:relative;border-radius:calc(var(--u)*2.2);background:rgba(255,255,255,.045);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)}
 #board[data-th=paper] .bf{background:rgba(255,255,255,.45);box-shadow:0 1px 2px rgba(60,40,20,.025)}
 html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
@@ -693,19 +693,19 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 .br2 time{padding-right:.35em}
 .bp{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;padding:calc(var(--u)*1.8) calc(var(--u)*2.2) calc(var(--u)*1.6);overflow:hidden}
 .bam{grid-area:am}.bpm{grid-area:pm}
-.brw{position:relative;z-index:1;font-weight:var(--fw);display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*2);font-size:calc(var(--u)*2.15*var(--fz)*var(--pf,1));line-height:1.62;white-space:nowrap}
+.brw{position:relative;z-index:1;font-weight:var(--fw);display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*2);font-size:calc(var(--u)*2.15*var(--fz)*var(--pf,1));line-height:1.5;white-space:nowrap}
 .brw>*{flex-shrink:0}.brw small{font-size:.72em;color:var(--mut);margin-inline-start:.3em}
 .brw time{font-size:.96em}
 .brw time .s{font-size:.72em;opacity:.7}
 .brw.past{opacity:.5}
 .brw.nx,.brw.nx small,.brw.nx time{color:var(--acc)}
 .brw.sp span:first-child{color:var(--acc)}
-.bck{grid-area:ck;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.2)}
+.bck{grid-area:ck;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1)}
 .bnx{text-align:center;line-height:1.25}
 .bnx b{display:block;font-size:calc(var(--u)*1.8*var(--fz));font-weight:500;color:var(--mut)}
 .bnx time{display:block;font-size:calc(var(--u)*2.2*var(--fz))}
 .bnx small{display:block;font-family:var(--nf),"DM Sans",sans-serif;font-variant-numeric:tabular-nums;font-size:calc(var(--u)*1.55*var(--fz));color:var(--mut);direction:ltr}
-.dial{position:relative;width:calc(var(--u)*24);aspect-ratio:1;border-radius:50%;direction:ltr;
+.dial{position:relative;width:calc(var(--u)*22.5);aspect-ratio:1;border-radius:50%;direction:ltr;
  background:radial-gradient(circle,rgba(255,255,255,0) 0 93%,rgba(120,80,20,.45) 99%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0 .6deg,rgba(0,0,0,.04) .6deg 1.2deg),conic-gradient(from 215deg,#b9893c,#f6dc9a 11%,#c99c4e 24%,#fbe8b4 39%,#b2833a 54%,#efd089 69%,#c08f42 84%,#b9893c);
  box-shadow:0 calc(var(--u)*1.3) calc(var(--u)*3.2) rgba(0,0,0,.45),0 0 0 calc(var(--u)*.35) rgba(230,196,120,.55),inset 0 calc(var(--u)*-.6) calc(var(--u)*1.4) rgba(90,55,10,.35),inset 0 calc(var(--u)*.5) calc(var(--u)*1) rgba(255,250,225,.55)}
 #board[data-th=paper] .dial{box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(80,60,30,.28),0 0 0 calc(var(--u)*.3) rgba(205,170,100,.6),inset 0 calc(var(--u)*-.6) calc(var(--u)*1.4) rgba(90,55,10,.3),inset 0 calc(var(--u)*.5) calc(var(--u)*1) rgba(255,250,225,.55)}
@@ -733,7 +733,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 }
 /* tablet portrait: clock on top, the two panels side by side */
 @media (orientation:portrait){
- #board{--u:min(1.42vw,1.02vh)}
+ #board{--u:calc(min(1.42vw,1.02vh)*var(--bk,1))}
  .bd{grid-template-columns:1fr 1fr;grid-template-areas:"hd hd" "ck ck" "am pm" "tk tk" "ft ft";grid-template-rows:auto auto auto auto auto;align-content:space-between}
  .dial{width:calc(var(--u)*27)}
  .br1 .bh8,.br1 .bgd{font-size:calc(var(--u)*2.7*var(--fz))}
@@ -744,7 +744,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 }
 /* phone */
 @media (orientation:portrait) and (max-width:620px){
- #board{--u:2.05vw;padding-top:max(14px,env(safe-area-inset-top))}
+ #board{--u:calc(2.05vw*var(--bk,1));padding-top:max(14px,env(safe-area-inset-top))}
  .bd{gap:calc(var(--u)*2.2) calc(var(--u)*2);align-content:start}
  .br1{grid-template-columns:1fr 1fr;grid-template-areas:"d d" "h g";gap:calc(var(--u)*1.2) calc(var(--u)*1.4)}
  .br1 .bday{grid-area:d}.br1 .bh8{grid-area:h}.br1 .bgd{grid-area:g}
@@ -810,13 +810,20 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 #board[data-th=paper][data-bg=smooth]{--g1:rgba(255,214,170,.55);--g2:rgba(220,205,235,.5);background:radial-gradient(80% 70% at 100% 0%,#fff6ea,transparent 65%),radial-gradient(70% 70% at 0% 100%,#efe9f2,transparent 70%),linear-gradient(160deg,#faf8f4,#ebe6df)}
 #board[data-th=sky][data-bg=smooth]{--g1:rgba(255,255,255,.16);--g2:rgba(255,220,170,.14)}
 #board[data-th=paper]:not([data-bg=smooth]){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(110% 90% at 50% 0%,#f7f6f3,#e7e5e0)}
-.bwx{display:inline-flex;align-items:center;gap:calc(var(--u)*.8);font:500 calc(var(--u)*1.6*var(--fz))/1.2 var(--nf),"DM Sans",sans-serif;color:var(--ink);padding:calc(var(--u)*.5) calc(var(--u)*.4);direction:ltr}
+.bwx{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.35);color:var(--ink);padding:calc(var(--u)*.4) calc(var(--u)*1);border-radius:calc(var(--u)*1.2);text-align:center;font:500 calc(var(--u)*1.45*var(--fz))/1.25 var(--nf),"DM Sans",sans-serif;max-width:100%}
 .bwx[hidden]{display:none}
-.bwx svg{width:calc(var(--u)*2.4*var(--fz));height:calc(var(--u)*2.4*var(--fz));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.bwx b{font-weight:600;font-size:1.25em}
-.bwx small{font-size:.82em;color:var(--mut)}
-.bwx em{font-style:normal;color:var(--mut);font-size:.85em}
-@media (orientation:portrait) and (max-width:620px){.bck{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"nx dl" "wx dl";align-items:center;row-gap:calc(var(--u)*1.4)}.bnx{grid-area:nx;align-self:end}.dial{grid-area:dl}.bwx{grid-area:wx;align-self:start;justify-self:stretch;flex-wrap:nowrap;justify-content:flex-end;direction:ltr;font-size:calc(var(--u)*1.9*var(--fz));padding:0;white-space:nowrap}.bwx svg{width:calc(var(--u)*3);height:calc(var(--u)*3)}}
+.bwx .w1{display:flex;align-items:center;gap:calc(var(--u)*.7);direction:ltr}
+.bwx svg{width:calc(var(--u)*2.6*var(--fz));height:calc(var(--u)*2.6*var(--fz));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bwx b{font-weight:600;font-size:calc(var(--u)*2.3*var(--fz));line-height:1}
+.bwx .w2{font-weight:600}
+.bwx .w3{color:var(--mut);font-size:.9em;direction:ltr}
+.bwx .w4{color:var(--acc);font-size:.9em;font-weight:600}
+.bwx:empty{display:none}
+@media (orientation:landscape){.bwx{direction:ltr;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*1);row-gap:calc(var(--u)*.2)}.bwx .w3,.bwx .w4{flex-basis:100%}.bwx b{font-size:calc(var(--u)*2*var(--fz))}.bwx svg{width:calc(var(--u)*2.3*var(--fz));height:calc(var(--u)*2.3*var(--fz))}}
+@media (orientation:portrait){.bwx{font-size:calc(var(--u)*1.7*var(--fz))}.bwx b{font-size:calc(var(--u)*2.8*var(--fz))}.bwx svg{width:calc(var(--u)*3*var(--fz));height:calc(var(--u)*3*var(--fz))}}
+@media (orientation:landscape) and (max-height:500px){.bwx{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*1);padding:0}.bwx b{font-size:calc(var(--u)*1.9)}.bwx svg{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1)}.bwx .w4{display:none}}
+@media (orientation:portrait) and (max-width:620px){.bck{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"nx dl" "wx dl";align-items:center;row-gap:calc(var(--u)*1.6)}.bnx{grid-area:nx;align-self:end}.dial{grid-area:dl}
+ .bwx{grid-area:wx;align-self:start;justify-self:end;align-items:flex-end;text-align:right;padding:0;font-size:calc(var(--u)*1.75*var(--fz))}.bwx .w1{flex-direction:row-reverse}.bwx b{font-size:calc(var(--u)*3.4*var(--fz))}.bwx svg{width:calc(var(--u)*3.4*var(--fz));height:calc(var(--u)*3.4*var(--fz))}}
 </style>
 </head>
 <body data-v="vZ">
@@ -1718,6 +1725,8 @@ function bTick(){if(!BRD())return;const p=bNowParts(),s=p.second,mi=p.minute+s/6
  const cd=$("bCd");if(cd&&BN){let x=Math.max(0,Math.ceil((BN.t-Date.now())/1e3));const hh=Math.floor(x/3600),mm=Math.floor(x%3600/60),ss=x%60,pd=n=>String(n).padStart(2,"0");cd.textContent=hh?`${hh}:${pd(mm)}:${pd(ss)}`:`${mm}:${pd(ss)}`;if(x===0)setTimeout(render,1200)}}
 // shrink panel rows (and the Shabbos line) just enough when a big font or size setting would make them overflow
 function bFit(){const b=$("board"),over=sel=>[...b.querySelectorAll(sel)].some(e=>e.scrollWidth>e.clientWidth+1);
+ // scale the whole board down a little when it would run past the bottom of the screen
+ {let k=1;b.style.setProperty("--bk",k);while(k>.72&&b.scrollHeight>b.clientHeight+1){k-=.025;b.style.setProperty("--bk",k.toFixed(3))}}
  for(const[v,sel]of[["--pf",".brw"],["--rf",".br2>span"]]){let k=1;b.style.setProperty(v,k);while(k>.62&&over(sel)){k-=.04;b.style.setProperty(v,k.toFixed(2))}}}
 if(document.fonts)document.fonts.addEventListener("loadingdone",()=>{if(BRD())bFit()});
 function renderBoard(){const b=$("board"),on=BRD();b.hidden=!on;document.body.classList.toggle("brd",on);
@@ -1744,7 +1753,6 @@ function renderBoard(){const b=$("board"),on=BRD();b.hidden=!on;document.body.cl
   return`<div class="brw${past?" past":""}${nx?" nx":""}${x.sp?" sp":""}"><span>${esc(bName(x))}${q?`<small>${esc(q)}</small>`:""}</span><time>${fmtS(x.t,L)}</time></div>`}).join("");
  const pool=Z.filter(x=>!isNaN(x.t)&&!["candles","omer"].includes(x.id));
  $("bAm").innerHTML=rows(pool.filter(x=>x.sec==="am"));$("bPm").innerHTML=rows(pool.filter(x=>x.sec==="pm"));
- bFit();
  $("bNx").innerHTML=BN?`<b>${esc(bName(BN))}${BQUAL[BN.id]?" "+esc(BQUAL[BN.id]):""}</b><time>${fmt(BN.t,BN.r,L)}</time><small id="bCd"></small>`:"";
  const dl=$("bDial");if(!dl.firstChild)dl.innerHTML=bClockSvg();dl.setAttribute("aria-label","Clock, "+txt(now,0,L));
  const tk=bTicker(D,eve),html=tk.map(x=>`<span class="tki${x.on?" on":""}">${esc(x.s)}</span>`).join(""),bx=$("bTk"),wide=!matchMedia("(orientation:portrait)").matches,key=html+wide+innerWidth;
@@ -1752,8 +1760,8 @@ function renderBoard(){const b=$("board"),on=BRD();b.hidden=!on;document.body.cl
   bx.style.fontSize="";requestAnimationFrame(()=>{const ti=bx.firstChild;if(!ti)return;const one=ti.scrollWidth||1,n=Math.max(1,Math.ceil(bx.clientWidth/one)),seg=Array(n).fill(html).join("");
    ti.innerHTML=seg+seg;bx.style.setProperty("--dur",Math.max(12,Math.round(one*n/45))+"s");bx.classList.add("run")})}
  {const w=$("bWx");if(WX&&WXF){const i=dI(T),hi=i>=0?Math.round(WXF.d.temperature_2m_max[i]):null,lo=i>=0?Math.round(WXF.d.temperature_2m_min[i]):null,nc=nowcast();
-  w.hidden=false;w.innerHTML=`${wi(WX.code,!["night","dusk"].includes(CUR))}<b>${Math.round(WX.temp)}°</b><span>${esc(WX.label)}</span>${hi!=null?`<small>H ${hi}° · L ${lo}°</small>`:""}${nc?`<em>${esc(nc)}</em>`:""}`}else w.hidden=true}
- $("bLoc").textContent=L.name;bTick()}
+  w.hidden=false;w.innerHTML=`<span class="w1">${wi(WX.code,!["night","dusk"].includes(CUR))}<b>${Math.round(WX.temp)}°</b></span><span class="w2">${esc(WX.label)}</span>${hi!=null?`<span class="w3">H ${hi}° · L ${lo}°</span>`:""}${nc?`<span class="w4">${esc(nc)}</span>`:""}`}else w.hidden=true}
+ $("bLoc").textContent=L.name;bFit();requestAnimationFrame(()=>requestAnimationFrame(bFit));bTick()}
 async function wakeOn(){try{if(BRD()&&!bLock&&navigator.wakeLock&&!document.hidden){bLock=await navigator.wakeLock.request("screen");bLock.addEventListener("release",()=>{bLock=null})}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&BRD()){wakeOn();render()}});
 setInterval(bTick,1000);
