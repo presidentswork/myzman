@@ -676,7 +676,6 @@ html:not(.dark) #board[data-th=sky]{--ink:#1c1712;--mut:rgba(28,23,18,.6);--acc:
 #board[data-th=paper] .bf{background:rgba(255,255,255,.45);box-shadow:0 1px 2px rgba(60,40,20,.025)}
 html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 .btk.run{-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.bp::before{display:block;content:attr(data-t);font:500 calc(var(--u)*1.35*var(--fz))/1 var(--hf),"Heebo",sans-serif;color:var(--mut);margin-bottom:calc(var(--u)*.9);font-weight:700}
 .brw.nx>span:first-child{font-weight:700}
 .brw.nx>span:first-child::before{content:"";display:inline-block;width:.38em;height:.38em;border-radius:50%;background:var(--acc);box-shadow:0 0 .6em var(--acc);margin-inline-end:.45em;vertical-align:.14em}
 .bhd{grid-area:hd;padding:calc(var(--u)*1.4) calc(var(--u)*2.4) calc(var(--u)*1.2)}
@@ -719,6 +718,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 .btk.run{text-align:right}
 .btk.run .tkr{animation:bmq var(--dur,40s) linear infinite}
 @keyframes bmq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.btk.run .tkr{animation-duration:calc(var(--dur)*3)}}
 .bft{grid-area:ft;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*1);font:600 calc(var(--u)*1.25)/1 "DM Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);direction:ltr}
 .bft i{font-style:normal;letter-spacing:.04em;text-transform:none;opacity:.8}
 .bbt{grid-area:ft;justify-self:end;align-self:center;display:flex;gap:8px;z-index:2;opacity:.28;transition:opacity .3s;direction:ltr}
@@ -740,7 +740,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
  .brw{line-height:1.5}
  .bnx b{font-size:calc(var(--u)*2.2*var(--fz))}.bnx time{font-size:calc(var(--u)*2.8*var(--fz))}.bnx small{font-size:calc(var(--u)*1.9*var(--fz))}
  .bp{align-self:stretch}
- .btk{white-space:normal}.btk .tkr{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.4) calc(var(--u)*2.6)}.btk .tki{padding:0;white-space:nowrap}.btk .tki+.tki::before{display:none}
+ 
 }
 /* phone */
 @media (orientation:portrait) and (max-width:620px){
@@ -919,9 +919,9 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 <div id="board" hidden data-th="sky" aria-label="Zmanim board">
  <div class="bd">
   <header class="bhd bf"><div class="br1"><span class="bh8" id="bH8"></span><span class="bday"><b id="bDay"></b><em id="bOcc"></em></span><span class="bgd" id="bGd"></span></div><div class="br2" id="bR2"></div></header>
-  <section class="bp bf bam" id="bAm" aria-label="Morning zmanim" data-t="בוקר"></section>
+  <section class="bp bf bam" id="bAm" aria-label="Morning zmanim"></section>
   <div class="bck"><div class="bnx" id="bNx"></div><div class="dial" id="bDial" role="img"></div><button class="bwx" id="bWx" hidden aria-label="Weather"></button></div>
-  <section class="bp bf bpm" id="bPm" aria-label="Afternoon zmanim" data-t="אחר הצהריים וערב"></section>
+  <section class="bp bf bpm" id="bPm" aria-label="Afternoon zmanim"></section>
   <footer class="btk bf" id="bTk"></footer>
   <div class="bft">MyZman <i id="bLoc"></i></div>
   <div class="bbt"><button id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button><button id="bFs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
@@ -1749,7 +1749,8 @@ function renderBoard(){const b=$("board"),on=BRD();b.hidden=!on;document.body.cl
  const dl=$("bDial");if(!dl.firstChild)dl.innerHTML=bClockSvg();dl.setAttribute("aria-label","Clock, "+txt(now,0,L));
  const tk=bTicker(D,eve),html=tk.map(x=>`<span class="tki${x.on?" on":""}">${esc(x.s)}</span>`).join(""),bx=$("bTk"),wide=!matchMedia("(orientation:portrait)").matches,key=html+wide+innerWidth;
  if(key!==BTK){BTK=key;bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${html}</span>`;
-  bx.style.fontSize="";if(wide)requestAnimationFrame(()=>{const ti=bx.firstChild,over=()=>ti&&ti.scrollWidth>bx.clientWidth-8;if(over()){bx.style.fontSize="calc(var(--u)*1.65*var(--fz))"}if(over()){bx.style.fontSize="";ti.innerHTML=html+html;bx.style.setProperty("--dur",Math.round(ti.scrollWidth/2/40)+"s");bx.classList.add("run")}})}
+  bx.style.fontSize="";requestAnimationFrame(()=>{const ti=bx.firstChild;if(!ti)return;const one=ti.scrollWidth||1,n=Math.max(1,Math.ceil(bx.clientWidth/one)),seg=Array(n).fill(html).join("");
+   ti.innerHTML=seg+seg;bx.style.setProperty("--dur",Math.max(12,Math.round(one*n/45))+"s");bx.classList.add("run")})}
  {const w=$("bWx");if(WX&&WXF){const i=dI(T),hi=i>=0?Math.round(WXF.d.temperature_2m_max[i]):null,lo=i>=0?Math.round(WXF.d.temperature_2m_min[i]):null,nc=nowcast();
   w.hidden=false;w.innerHTML=`${wi(WX.code,!["night","dusk"].includes(CUR))}<b>${Math.round(WX.temp)}°</b><span>${esc(WX.label)}</span>${hi!=null?`<small>H ${hi}° · L ${lo}°</small>`:""}${nc?`<em>${esc(nc)}</em>`:""}`}else w.hidden=true}
  $("bLoc").textContent=L.name;bTick()}
