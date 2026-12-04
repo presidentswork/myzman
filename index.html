@@ -975,7 +975,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 <div class="sheet" id="lsheet" role="dialog" aria-modal="true" aria-labelledby="lTitle">
   <div class="panel lpanel">
     <h4 id="lTitle">Location <button id="lX" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
-    <div class="lsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lq" type="search" placeholder="Search a city or town" autocomplete="off" aria-label="Search a city or town"></div>
+    <div class="lsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lq" type="search" placeholder="Search a city, town or ZIP code" autocomplete="off" aria-label="Search a city, town or ZIP code"></div>
     <button class="litem lgps" id="lgps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.6L13 21z"/></svg><span><b>Use my location</b><small id="lgpsMsg">Zmanim for exactly where you are</small></span></button>
     <div id="lres"></div>
   </div>
@@ -1508,7 +1508,12 @@ let qT=0,qN=0;
 function search(q){q=q.trim();clearTimeout(qT);if(!q){listDefault();return}
  const m=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);if(m){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;LIST=[placeOf(`${(+m[1]).toFixed(3)}, ${(+m[2]).toFixed(3)}`,m[1],m[2],tz)];$("lres").innerHTML=`<h5>Coordinates</h5>`+litem(LIST[0],0,"Your device's time zone · "+tz);return}
  const local=PRESETS.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));LIST=local;$("lres").innerHTML=local.length?`<h5>Popular</h5>`+local.map((p,i)=>litem(p,i)).join(""):`<p class="lmsg">Searching…</p>`;
- qT=setTimeout(async()=>{const n=++qN;try{const j=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en&format=json`)).json();if(n!==qN)return;
+ qT=setTimeout(async()=>{const n=++qN;
+   // a US ZIP code gives the exact neighbourhood, the way MyZmanim looks up zmanim
+   if(/^\d{5}$/.test(q.trim()))try{const z=q.trim(),zj=await(await fetch(`https://api.zippopotam.us/us/${z}`)).json(),pl=zj.places&&zj.places[0];if(n!==qN)return;
+    if(pl){const la=+pl.latitude,lo=+pl.longitude,tj=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=auto&forecast_days=1`)).json();if(n!==qN)return;
+     const zp=Object.assign(placeOf(`${pl["place name"]}, ${pl["state abbreviation"]} ${z}`,la,lo,tj.timezone||"America/New_York","US"),{sub:"ZIP code "+z});LIST=[zp];$("lres").innerHTML=`<h5>ZIP code</h5>`+litem(zp,0,zp.sub);return}}catch(e){}
+   try{const j=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en&format=json`)).json();if(n!==qN)return;
   const res=(j.results||[]).filter(r=>r.timezone).map(r=>Object.assign(placeOf([r.name,r.admin1&&r.admin1!==r.name?r.admin1:"",r.country_code==="US"?"":r.country].filter(Boolean).join(", "),r.latitude,r.longitude,r.timezone,r.country_code),{sub:[r.admin2,r.country].filter(Boolean).join(" · ")}));
   LIST=[...local,...res];$("lres").innerHTML=(local.length?`<h5>Popular</h5>`+local.map((p,i)=>litem(p,i)).join(""):"")+(res.length?`<h5>Places</h5>`+res.map((p,k)=>litem(p,local.length+k,p.sub)).join(""):(local.length?"":`<p class="lmsg">No places found for “${esc(q)}”.</p>`))}
  catch(e){if(n===qN&&!local.length)$("lres").innerHTML=`<p class="lmsg">Search isn't available right now. Pick a place below or type coordinates like 40.68, -73.94.</p>`+`<h5>Popular</h5>`+PRESETS.map((p,i)=>litem(p,i)).join("");if(!local.length)LIST=PRESETS}},280)}
