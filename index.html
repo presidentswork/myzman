@@ -984,7 +984,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
   <div class="panel">
     <h4 id="sTitle">Settings <button id="xBtn" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
     <label for="cand">Candle lighting before sunset</label>
-    <select id="cand"><option value="">Location default</option><option value="15">15 minutes</option><option value="18">18 minutes</option><option value="20">20 minutes</option><option value="22">22 minutes</option><option value="24">24 minutes</option><option value="30">30 minutes</option><option value="40">40 minutes</option></select>
+    <select id="cand"><option value="" id="candDef">Location default (18 min)</option><option value="15">15 minutes</option><option value="18">18 minutes</option><option value="20">20 minutes</option><option value="22">22 minutes</option><option value="24">24 minutes</option><option value="30">30 minutes</option><option value="40">40 minutes</option></select>
     <label>Layout</label>
     <div class="lseg" id="lseg"><button data-disp="app" aria-pressed="true"><svg viewBox="0 0 120 58"><rect width="120" height="58" fill="#24305a"/><rect x="38" y="6" width="44" height="46" rx="5" fill="#ffffff" fill-opacity=".14"/><rect x="43" y="12" width="34" height="9" rx="2" fill="#ffd88f" fill-opacity=".8"/><rect x="43" y="25" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/><rect x="43" y="31" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/><rect x="43" y="37" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/><rect x="43" y="43" width="24" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/></svg>App</button><button data-disp="board" aria-pressed="false"><svg viewBox="0 0 120 58"><rect width="120" height="58" fill="#3e2718"/><rect x="6" y="5" width="108" height="12" rx="4" fill="#fff" fill-opacity=".1"/><rect x="6" y="21" width="34" height="27" rx="5" fill="#fff" fill-opacity=".1"/><rect x="80" y="21" width="34" height="27" rx="5" fill="#fff" fill-opacity=".1"/><circle cx="60" cy="34" r="12" fill="#e2bd6e"/><rect x="6" y="51" width="108" height="5" rx="2.5" fill="#fff" fill-opacity=".1"/></svg>Board</button></div>
     <div id="bStyle" hidden><label>Board style</label><div class="bsw" id="bsw"><button data-th="walnut"><i style="background:linear-gradient(135deg,#5a3a26,#2a1a10)"></i>Walnut</button><button data-th="paper"><i style="background:linear-gradient(135deg,#fbfaf7,#e2dfd9)"></i>Paper</button><button data-th="night"><i style="background:linear-gradient(135deg,#6a3026,#2a1413)"></i>Night</button><button data-th="sky"><i style="background:linear-gradient(135deg,#8fb6e0,#24305a)"></i>Sky</button></div><button class="srowb" id="faceBtn" style="margin-top:6px">Clock face <em id="faceCur">Classic Gold</em><b aria-hidden="true">›</b></button><label>Background</label><div class="fseg" id="bBg" style="grid-template-columns:1fr 1fr"><button data-bg="tex">Textured</button><button data-bg="smooth">Smooth</button></div></div>
@@ -1014,6 +1014,7 @@ const ZONES=["America/New_York","America/Chicago","America/Denver","America/Los_
 const HDAY=["יום א׳","יום ב׳","יום ג׳","יום ד׳","יום ה׳","יום ו׳","שבת"],EDAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Shabbos"],EDS=["Sun","Mon","Tue","Wed","Thu","Fri","Shab"];
 let S={loc:0,lat:"",lon:"",tz:"America/New_York",il:false,cand:"",secs:false,h24:false,sky:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem("myzman")||"{}"))}catch(e){}
+if(!S.candFix){if(S.cand&&S.cand!=="18")S.cand="";S.candFix=1}
 const save=()=>{try{localStorage.setItem("myzman",JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
@@ -1921,7 +1922,7 @@ const closeFc=back=>{$("fcsheet").classList.remove("open");if(back)openS()};
 $("fcBack").onclick=()=>closeFc(1);$("fcX").onclick=()=>closeFc();$("fcDone").onclick=()=>closeFc();$("fcsheet").onclick=e=>{if(e.target.id==="fcsheet")closeFc()};
 $("fcGrid").onclick=e=>{const b=e.target.closest("[data-face]");if(!b)return;S.face=b.dataset.face;save();document.querySelectorAll("#fcGrid [data-face]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));syncLayoutUI();render()};
 // settings
-function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("sheet").classList.add("open");$("cand").focus()}
+function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("candDef").textContent=`Location default (${L.cand} min)`;$("sheet").classList.add("open");$("sTitle").setAttribute("tabindex","-1");$("sTitle").focus({preventScroll:true})}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
 const changed=()=>{IC.clear();save();render();loadWx()};
 $("setBtn").onclick=openS;$("xBtn").onclick=closeS;$("doneBtn").onclick=closeS;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeS()};
