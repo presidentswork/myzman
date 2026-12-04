@@ -822,8 +822,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 @media (orientation:landscape){.bwx{direction:ltr;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*1);row-gap:calc(var(--u)*.2)}.bwx .w3,.bwx .w4{flex-basis:100%}.bwx b{font-size:calc(var(--u)*2*var(--fz))}.bwx svg{width:calc(var(--u)*2.3*var(--fz));height:calc(var(--u)*2.3*var(--fz))}}
 @media (orientation:portrait){.bwx{font-size:calc(var(--u)*1.7*var(--fz))}.bwx b{font-size:calc(var(--u)*2.8*var(--fz))}.bwx svg{width:calc(var(--u)*3*var(--fz));height:calc(var(--u)*3*var(--fz))}}
 @media (orientation:landscape) and (max-height:500px){.bwx{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*1);padding:0}.bwx b{font-size:calc(var(--u)*1.9)}.bwx svg{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1)}.bwx .w4{display:none}}
-@media (orientation:portrait) and (max-width:620px){.bck{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"nx dl" "wx dl";align-items:center;row-gap:calc(var(--u)*1.6)}.bnx{grid-area:nx;align-self:end}.dial{grid-area:dl}
- .bwx{grid-area:wx;align-self:start;justify-self:end;align-items:flex-end;text-align:right;padding:0;font-size:calc(var(--u)*1.75*var(--fz))}.bwx .w1{flex-direction:row-reverse}.bwx b{font-size:calc(var(--u)*3.4*var(--fz))}.bwx svg{width:calc(var(--u)*3.4*var(--fz));height:calc(var(--u)*3.4*var(--fz))}}
+@media (orientation:portrait) and (max-width:620px){.bck{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"nx dl" "wx wx";align-items:center;row-gap:calc(var(--u)*2.2);column-gap:calc(var(--u)*3)}.bnx{grid-area:nx;align-self:center}.dial{grid-area:dl}.bwx{grid-area:wx;justify-self:stretch;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;direction:ltr;column-gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.3) calc(var(--u)*2);border-radius:calc(var(--u)*2.4);background:rgba(255,255,255,.06);font-size:calc(var(--u)*1.9*var(--fz));white-space:nowrap}.bwx .w1{flex-direction:row;gap:calc(var(--u)*.8)}.bwx b{font-size:calc(var(--u)*2.9*var(--fz))}.bwx svg{width:calc(var(--u)*3*var(--fz));height:calc(var(--u)*3*var(--fz))}.bwx .w2{font-weight:600}.bwx .w3,.bwx .w4{flex-basis:auto}.bwx .w2::before,.bwx .w3::before,.bwx .w4::before{content:"";display:inline-block;width:1px;height:1em;background:var(--ln);margin-right:calc(var(--u)*1.6);vertical-align:-.15em}.bwx .w4{display:none}}
 .dface{position:absolute;border-radius:50%;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25)}
 .dial svg,.fcm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 12px;margin-top:6px}
@@ -831,6 +830,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 .fcgrid button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,255,255,.06)}
 .fcm{position:relative;width:84px;aspect-ratio:1;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.2)}
 .dial{background-size:cover}
+#board[data-th=paper] .bwx,#board[data-th=maple] .bwx,#board[data-th=whitewash] .bwx,#board[data-th=pecan] .bwx,#board[data-th=graywash] .bwx{background:rgba(255,255,255,.3)}
 </style>
 </head>
 <body data-v="vZ">
@@ -1115,7 +1115,7 @@ function phase(now,Z){const g=id=>Z.find(z=>z.id===id).t,al=g("alos"),sr=g("netz
 function paint(p){const c=SKY[p],r=document.documentElement;r.style.setProperty("--s1",c[0]);r.style.setProperty("--s2",c[1]);r.style.setProperty("--s3",c[2]);r.classList.toggle("dark",!!c[3]);
  // Safari / Chrome top bar follows the sky; heavy cloud greys it like the sky does
  let top=c[0];if(WX&&["cloudy","rain","drizzle","snow","storm","fog"].includes(WX.kind)){const m=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");top=m(c[0],c[3]?"#2c2e3c":"#8c8f98",Math.min(.55,(WX.cover||80)/170))}
- if(S.disp==="board"&&BTH[S.bth||"sky"])top=(S.bbg==="smooth"?BTHS:BTH)[S.bth||"sky"];document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.setAttribute("content",top));r.style.backgroundColor=top;document.body.style.backgroundColor=top;const bg=$("bg");if(bg)bg.style.backgroundColor=top}
+ if(S.disp==="board"&&BTH[S.bth||"sky"])top=(S.bbg==="smooth"?BTHS:BTH)[S.bth||"sky"];document.querySelectorAll('meta[name=theme-color]').forEach(x=>x.setAttribute("content",top));r.style.backgroundColor=top;document.body.style.backgroundColor=top;const bg=$("bg");if(bg)bg.style.backgroundColor=top;const bd=$("board");if(bd)bd.style.backgroundColor=S.disp==="board"&&(S.bth||"sky")!=="sky"?top:""}
 
 /* ---- state ---- */
 let L=loc(),sel=todayIn(L.tz),view="vZ",fired=new Set(),upN=40,CUR="day";var WX=null;
