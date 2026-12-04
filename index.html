@@ -824,6 +824,13 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 @media (orientation:landscape) and (max-height:500px){.bwx{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:calc(var(--u)*1);padding:0}.bwx b{font-size:calc(var(--u)*1.9)}.bwx svg{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1)}.bwx .w4{display:none}}
 @media (orientation:portrait) and (max-width:620px){.bck{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"nx dl" "wx dl";align-items:center;row-gap:calc(var(--u)*1.6)}.bnx{grid-area:nx;align-self:end}.dial{grid-area:dl}
  .bwx{grid-area:wx;align-self:start;justify-self:end;align-items:flex-end;text-align:right;padding:0;font-size:calc(var(--u)*1.75*var(--fz))}.bwx .w1{flex-direction:row-reverse}.bwx b{font-size:calc(var(--u)*3.4*var(--fz))}.bwx svg{width:calc(var(--u)*3.4*var(--fz));height:calc(var(--u)*3.4*var(--fz))}}
+.dface{position:absolute;border-radius:50%;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25)}
+.dial svg,.fcm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 12px;margin-top:6px}
+.fcgrid button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:inherit;padding:6px 4px 8px;border-radius:16px;border:1.5px solid transparent}
+.fcgrid button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,255,255,.06)}
+.fcm{position:relative;width:84px;aspect-ratio:1;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.2)}
+.dial{background-size:cover}
 </style>
 </head>
 <body data-v="vZ">
@@ -948,6 +955,14 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
     <button class="done" id="fDone">Done</button>
   </div>
 </div>
+<div class="sheet" id="fcsheet" role="dialog" aria-modal="true" aria-labelledby="fcTitle">
+  <div class="panel">
+    <button class="fback" id="fcBack">‹ Settings</button>
+    <h4 id="fcTitle">Clock face <button id="fcX" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
+    <div class="fcgrid" id="fcGrid"></div>
+    <button class="done" id="fcDone">Done</button>
+  </div>
+</div>
 <div class="sheet" id="csheet" role="dialog" aria-modal="true" aria-labelledby="cT">
   <div class="panel cpanel">
     <h4 id="cT">Choose a date <button id="cX" aria-label="Close" style="font-size:28px;width:44px;height:44px">&times;</button></h4>
@@ -972,7 +987,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
     <select id="cand"><option value="">Location default</option><option value="15">15 minutes</option><option value="18">18 minutes</option><option value="20">20 minutes</option><option value="22">22 minutes</option><option value="24">24 minutes</option><option value="30">30 minutes</option><option value="40">40 minutes</option></select>
     <label>Layout</label>
     <div class="lseg" id="lseg"><button data-disp="app" aria-pressed="true"><svg viewBox="0 0 120 58"><rect width="120" height="58" fill="#24305a"/><rect x="38" y="6" width="44" height="46" rx="5" fill="#ffffff" fill-opacity=".14"/><rect x="43" y="12" width="34" height="9" rx="2" fill="#ffd88f" fill-opacity=".8"/><rect x="43" y="25" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/><rect x="43" y="31" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/><rect x="43" y="37" width="34" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/><rect x="43" y="43" width="24" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/></svg>App</button><button data-disp="board" aria-pressed="false"><svg viewBox="0 0 120 58"><rect width="120" height="58" fill="#3e2718"/><rect x="6" y="5" width="108" height="12" rx="4" fill="#fff" fill-opacity=".1"/><rect x="6" y="21" width="34" height="27" rx="5" fill="#fff" fill-opacity=".1"/><rect x="80" y="21" width="34" height="27" rx="5" fill="#fff" fill-opacity=".1"/><circle cx="60" cy="34" r="12" fill="#e2bd6e"/><rect x="6" y="51" width="108" height="5" rx="2.5" fill="#fff" fill-opacity=".1"/></svg>Board</button></div>
-    <div id="bStyle" hidden><label>Board style</label><div class="bsw" id="bsw"><button data-th="walnut"><i style="background:linear-gradient(135deg,#5a3a26,#2a1a10)"></i>Walnut</button><button data-th="paper"><i style="background:linear-gradient(135deg,#fbfaf7,#e2dfd9)"></i>Paper</button><button data-th="night"><i style="background:linear-gradient(135deg,#6a3026,#2a1413)"></i>Night</button><button data-th="sky"><i style="background:linear-gradient(135deg,#8fb6e0,#24305a)"></i>Sky</button></div><label>Background</label><div class="fseg" id="bBg" style="grid-template-columns:1fr 1fr"><button data-bg="tex">Textured</button><button data-bg="smooth">Smooth</button></div></div>
+    <div id="bStyle" hidden><label>Board style</label><div class="bsw" id="bsw"><button data-th="walnut"><i style="background:linear-gradient(135deg,#5a3a26,#2a1a10)"></i>Walnut</button><button data-th="paper"><i style="background:linear-gradient(135deg,#fbfaf7,#e2dfd9)"></i>Paper</button><button data-th="night"><i style="background:linear-gradient(135deg,#6a3026,#2a1413)"></i>Night</button><button data-th="sky"><i style="background:linear-gradient(135deg,#8fb6e0,#24305a)"></i>Sky</button></div><button class="srowb" id="faceBtn" style="margin-top:6px">Clock face <em id="faceCur">Classic Gold</em><b aria-hidden="true">›</b></button><label>Background</label><div class="fseg" id="bBg" style="grid-template-columns:1fr 1fr"><button data-bg="tex">Textured</button><button data-bg="smooth">Smooth</button></div></div>
     <label>Display</label>
     <label class="sw tgrow"><span>Show seconds</span><input type="checkbox" role="switch" id="secs"><i class="tgl" aria-hidden="true"></i></label>
     <label class="sw tgrow"><span>24-hour clock</span><input type="checkbox" role="switch" id="h24"><i class="tgl" aria-hidden="true"></i></label>
@@ -1525,7 +1540,7 @@ $("cgrid").onkeydown=e=>{const b=e.target.closest("[data-cd]");if(!b)return;cons
 
 /* ---- background scroll lock while any sheet is open (works on iPhone Safari) ---- */
 let lockY=0,locked=false;
-function syncLock(){const open=["sheet","lsheet","csheet","wsheet","fsheet"].some(id=>$(id).classList.contains("open")),b=document.body.style;
+function syncLock(){const open=["sheet","lsheet","csheet","wsheet","fsheet","fcsheet"].some(id=>$(id).classList.contains("open")),b=document.body.style;
  if(open&&!locked){locked=true;lockY=scrollY;Object.assign(b,{position:"fixed",top:-lockY+"px",left:"0",right:"0",width:"100%"})}
  else if(!open&&locked){locked=false;Object.assign(b,{position:"",top:"",left:"",right:"",width:""});scrollTo(0,lockY)}}
 new MutationObserver(syncLock).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
@@ -1660,6 +1675,101 @@ function setView(v){const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);view=v;move
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("moreBtn").onclick=()=>{upN+=40;render()};
 new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("sentinel"));
+/* ---- clock faces: one engine, many designs (Settings › Board style › Clock face) ---- */
+const MET={gold:["#b9893c","#f6dc9a","#c99c4e","#fbe8b4","#b2833a","#efd089","#c08f42"],steel:["#8a9097","#eef1f4","#a1a7ad","#f8fafb","#858a90","#e1e5e8","#9aa0a6"],
+ rose:["#ad7765","#f3cbb9","#c28b78","#f8d9cb","#a66e5d","#ebc0ad","#b98371"],black:["#161616","#4b4b4b","#1d1d1d","#575757","#121212","#3d3d3d","#1b1b1b"],
+ gun:["#3f4349","#9aa0a6","#4c5157","#b2b8bd","#3a3e44","#8b9197","#474b51"],white:["#d9d6d0","#ffffff","#e2dfda","#ffffff","#d2cfc9","#f4f2ee","#dedbd5"]};
+const metal=c=>{const m=MET[c]||MET.gold;return`conic-gradient(from 215deg,${m[0]},${m[1]} 11%,${m[2]} 24%,${m[3]} 39%,${m[4]} 54%,${m[5]} 69%,${m[6]} 84%,${m[0]})`};
+const SUN=(a,b)=>`conic-gradient(from 40deg,rgba(255,255,255,.15),rgba(255,255,255,0) 22%,rgba(255,255,255,.15) 50%,rgba(255,255,255,0) 72%,rgba(255,255,255,.15)),repeating-conic-gradient(rgba(255,255,255,.04) 0 .6deg,rgba(0,0,0,.05) .6deg 1.2deg),radial-gradient(circle,${a},${b})`;
+const MAT=(a,b)=>`radial-gradient(circle at 50% 30%,${a},${b})`;
+const GOLDD=`radial-gradient(circle,rgba(255,255,255,0) 0 93%,rgba(120,80,20,.45) 99%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.05) 0 .6deg,rgba(0,0,0,.04) .6deg 1.2deg),${metal("gold")}`;
+// c case · d dial · ins bezel width · mk markers · mc marker colour · tr minute track · h hands · hc hand colour · sc seconds colour · dt date (g/h) · sub subdial · bz diver bezel · lb label
+const FACES=[
+ {id:"classic",n:"Classic Gold",c:"gold",d:GOLDD,ins:2.5,mk:"baton",mc:"#fffaf0",tr:"dots",tc:"#fff8e6",h:"baton",hc:"#fffaf0",sc:"#3b2a1a"},
+ {id:"mocha",n:"Mocha",c:"gold",d:SUN("#7d4c2d","#3a2112"),ins:9,mk:"baton",mc:"#ecc982",tr:"fine",tc:"#d9b878",h:"baton",hc:"#efcf8c",sc:"#efcf8c",dt:"g",lb:"MYZMAN"},
+ {id:"navy",n:"Navy",c:"steel",d:SUN("#2c4f8c","#0f1f40"),ins:8,mk:"baton",mc:"#f2f4f7",tr:"fine",tc:"#c9d3e4",h:"dauphine",hc:"#f2f4f7",sc:"#f2f4f7",dt:"g"},
+ {id:"emerald",n:"Emerald",c:"gold",d:SUN("#246b4c","#0b2a1d"),ins:8,mk:"baton",mc:"#ecc982",tr:"fine",tc:"#d9b878",h:"dauphine",hc:"#efcf8c",sc:"#efcf8c"},
+ {id:"onyx",n:"Onyx",c:"steel",d:MAT("#2a2a2a","#0c0c0c"),ins:7,mk:"baton",mc:"#ffffff",tr:"fine",tc:"#bdbdbd",h:"baton",hc:"#ffffff",sc:"#e0403a",dt:"g"},
+ {id:"ivory",n:"Ivory Roman",c:"gold",d:MAT("#fbf6ea","#e9dfc8"),ins:7,mk:"roman",mc:"#2b241e",tr:"rail",tc:"#2b241e",h:"pencil",hc:"#1d2a55",sc:"#1d2a55"},
+ {id:"hebrew",n:"Hebrew",c:"gold",d:SUN("#f6ecd6","#dcc9a0"),ins:7,mk:"hebrew",mc:"#3a2a18",tr:"fine",tc:"#8a6a3a",h:"dauphine",hc:"#3a2a18",sc:"#a8742c",dt:"h"},
+ {id:"diver",n:"Diver",c:"steel",d:MAT("#1c1c1c","#060606"),ins:15,mk:"lume",mc:"#f4f1e6",tr:0,h:"sword",hc:"#f4f1e6",sc:"#e0403a",sl:1,dt:"g",bz:{c:"#121212",t:"#f2f2f2"}},
+ {id:"diverblue",n:"Diver Blue",c:"steel",d:SUN("#1f4fa0","#0a1f4a"),ins:15,mk:"lume",mc:"#f4f1e6",tr:0,h:"sword",hc:"#f4f1e6",sc:"#f4f1e6",sl:1,dt:"g",bz:{c:"#16357a",t:"#f2f2f2"}},
+ {id:"divergold",n:"Diver Gold",c:"gold",d:MAT("#1e1a15","#070605"),ins:15,mk:"lume",mc:"#f6e3b4",tr:0,h:"sword",hc:"#ecc982",sc:"#ecc982",sl:1,bz:{c:"#14110d",t:"#ecc982"}},
+ {id:"pilot",n:"Pilot",c:"gun",d:MAT("#232527","#0d0e0f"),ins:6,mk:"pilot",mc:"#f4f1e6",tr:"fine",tc:"#d6d6d6",h:"arrow",hc:"#f4f1e6",sc:"#f4f1e6"},
+ {id:"explorer",n:"Explorer",c:"steel",d:MAT("#1b1b1b","#070707"),ins:7,mk:"369",mc:"#f4f1e6",tr:"fine",tc:"#bdbdbd",h:"sword",hc:"#f4f1e6",sc:"#f4f1e6"},
+ {id:"field",n:"Field",c:"steel",d:MAT("#4f5a3a","#283019"),ins:6,mk:"arabic",mc:"#f1ead2",tr:"fine",tc:"#e4dcbf",h:"sword",hc:"#f1ead2",sc:"#e86a2f"},
+ {id:"minwhite",n:"Minimal White",c:"steel",d:MAT("#ffffff","#ecebe8"),ins:5,mk:"minimal",mc:"#1a1a1a",tr:0,h:"baton",hc:"#1a1a1a",sc:"#d23a2a",thin:1},
+ {id:"minblack",n:"Minimal Black",c:"black",d:MAT("#1d1d1d","#080808"),ins:5,mk:"minimal",mc:"#f2f2f2",tr:0,h:"baton",hc:"#f2f2f2",sc:"#f2f2f2",thin:1},
+ {id:"bauhaus",n:"Bauhaus",c:"steel",d:MAT("#f7f3ea","#e6dfd0"),ins:6,mk:"arabic",mc:"#222",tr:"fine",tc:"#222",h:"pencil",hc:"#222",sc:"#d23a2a",thin:1},
+ {id:"panda",n:"Chronograph",c:"steel",d:MAT("#fbfbfb","#e7e7e7"),ins:9,mk:"baton",mc:"#1a1a1a",tr:"fine",tc:"#444",h:"baton",hc:"#1a1a1a",sc:null,sub:"chrono",subc:"#161616",subt:"#f2f2f2"},
+ {id:"racing",n:"Racing",c:"black",d:MAT("#1a1a1a","#050505"),ins:9,mk:"baton",mc:"#ffffff",tr:"fine",tc:"#e0403a",h:"sword",hc:"#ffffff",sc:null,sub:"chrono",subc:"#2a2a2a",subt:"#e0403a"},
+ {id:"moon",n:"Moonphase",c:"gold",d:SUN("#1d2c5a","#090f26"),ins:8,mk:"dots",mc:"#ecc982",tr:"fine",tc:"#c9a86a",h:"dauphine",hc:"#efcf8c",sc:"#efcf8c",sub:"moon"},
+ {id:"rose",n:"Rose",c:"rose",d:SUN("#f6dccf","#d9ab97"),ins:7,mk:"baton",mc:"#8a4f3c",tr:"fine",tc:"#a86a55",h:"dauphine",hc:"#7d4434",sc:"#7d4434",dt:"g"},
+ {id:"silver",n:"Silver",c:"steel",d:SUN("#f1f3f5","#b8bec5"),ins:7,mk:"baton",mc:"#2b3138",tr:"fine",tc:"#4b525a",h:"baton",hc:"#2b3138",sc:"#1f5fbf",dt:"g"},
+ {id:"titan",n:"Titanium Sport",c:"gun",d:MAT("#3a3e43","#16181b"),ins:10,mk:"lume",mc:"#e9e9e9",tr:"fine",tc:"#9aa0a6",h:"sword",hc:"#e9e9e9",sc:"#ff7a1a",sl:1,bz:{c:"#2a2d31",t:"#ff7a1a"}},
+ {id:"rail",n:"Railroad",c:"steel",d:MAT("#ffffff","#efede8"),ins:5,mk:"arabic",mc:"#111",tr:"rail",tc:"#111",h:"pencil",hc:"#111",sc:"#c62b22",sl:1},
+ {id:"sky",n:"Sky",c:"white",d:"linear-gradient(180deg,var(--s1),var(--s2) 55%,var(--s3))",ins:5,mk:"dots",mc:"#ffffff",tr:"fine",tc:"rgba(255,255,255,.7)",h:"baton",hc:"#ffffff",sc:"#ffd88f"},
+ {id:"zmanim",n:"Zmanim 24h",c:"gold",d:MAT("#1d1a2c","#0a0912"),ins:7,mk:"z24",mc:"#f2e6c8",tr:0,h:"z24",hc:"#f2e6c8",sc:null,z24:1},
+ {id:"digital",n:"Digital",c:"black",d:MAT("#1b1d22","#050607"),ins:6,mk:"none",mc:"#fff",tr:"fine",tc:"rgba(255,255,255,.25)",h:"none",sc:null,dig:1}];
+const faceOf=id=>FACES.find(f=>f.id===id)||FACES[0];
+const pt=(r,a)=>[50+r*Math.sin(a*Math.PI/180),50-r*Math.cos(a*Math.PI/180)].map(v=>+v.toFixed(2));
+const HROMAN=["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"],HHEB=["יב","א","ב","ג","ד","ה","ו","ז","ח","ט","י","יא"];
+function handSvg(st,L,w,col,tail){const t=tail||L*.18;
+ if(st==="dauphine")return`<polygon points="50,${50-L} ${50+w},50 50,${50+t*.4} ${50-w},50" fill="${col}"/><polygon points="50,${50-L} ${50+w},50 50,50" fill="#000" fill-opacity=".14"/>`;
+ if(st==="sword")return`<polygon points="50,${50-L} ${50+w},${50-L*.72} ${50+w*.55},${50+t*.3} ${50-w*.55},${50+t*.3} ${50-w},${50-L*.72}" fill="${col}"/><polygon points="50,${50-L*.92} ${50+w*.45},${50-L*.7} ${50+w*.3},${50-L*.12} ${50-w*.3},${50-L*.12} ${50-w*.45},${50-L*.7}" fill="#fff" fill-opacity=".55"/>`;
+ if(st==="pencil")return`<rect x="${50-w/2}" y="${50-L+w*1.4}" width="${w}" height="${L-w*1.4+t*.3}" fill="${col}"/><polygon points="50,${50-L} ${50+w/2},${50-L+w*1.4} ${50-w/2},${50-L+w*1.4}" fill="${col}"/>`;
+ if(st==="arrow")return`<polygon points="50,${50-L} ${50+w*1.1},${50-L*.62} ${50+w*.45},${50+t*.3} ${50-w*.45},${50+t*.3} ${50-w*1.1},${50-L*.62}" fill="${col}"/><polygon points="50,${50-L*.9} ${50+w*.6},${50-L*.63} ${50-w*.6},${50-L*.63}" fill="#fff" fill-opacity=".7"/>`;
+ return`<rect x="${50-w/2}" y="${50-L}" width="${w}" height="${L+t*.3}" rx="${w/2}" fill="${col}"/>`}
+// build a face: returns inner HTML for .dial; live=true gives the hands ids for the ticking clock
+function faceHTML(f,o){o=o||{};const R=50-f.ins,live=o.live,id=x=>live?` id="${x}"`:"",ang=o.ang||{h:305,m:60,s:180};let s="";
+ const fill=(c,a)=>`fill="${c}"${a!=null?` fill-opacity="${a}"`:""}`;
+ // diver / sport bezel
+ if(f.bz){const r0=R+.8,r1=48.6,rm=(r0+r1)/2;s+=`<circle cx="50" cy="50" r="${rm}" fill="none" stroke="${f.bz.c}" stroke-width="${r1-r0}"/>`;
+  for(let i=0;i<60;i++){const a=i*6;if(i===0){const[p1,p2,p3]=[pt(r1-1.2,0),pt(r0+1.4,-4),pt(r0+1.4,4)];s+=`<polygon points="${p1} ${p2} ${p3}" fill="${f.bz.t}"/>`;continue}
+   if(i%10===0){const[x,y]=pt(rm,a);s+=`<text x="${x}" y="${y}" font-size="${(r1-r0)*.58}" text-anchor="middle" dominant-baseline="central" font-family="DM Sans,sans-serif" font-weight="600" fill="${f.bz.t}" transform="rotate(${a} ${x} ${y})">${i}</text>`}
+   else if(i<15||i%5===0){const[x1,y1]=pt(r1-1,a),[x2,y2]=pt(r1-(i%5?2:3.2),a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f.bz.t}" stroke-width="${i%5?.45:.8}"/>`}}}
+ // minute track
+ if(f.tr==="dots")for(let i=0;i<60;i++){if(i%5){const[x,y]=pt(R-2.6,i*6);s+=`<circle cx="${x}" cy="${y}" r=".45" ${fill(f.tc,.8)}/>`}}
+ if(f.tr==="fine")for(let i=0;i<60;i++){if(i%5===0&&f.mk!=="none"&&f.mk!=="minimal")continue;const[x1,y1]=pt(R-1.2,i*6),[x2,y2]=pt(R-(i%5?2.6:3.6),i*6);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f.tc}" stroke-width="${i%5?.35:.7}" stroke-opacity=".85"/>`}
+ if(f.tr==="rail"){s+=`<circle cx="50" cy="50" r="${R-1.6}" fill="none" stroke="${f.tc}" stroke-width=".35"/><circle cx="50" cy="50" r="${R-4.2}" fill="none" stroke="${f.tc}" stroke-width=".35"/>`;
+  for(let i=0;i<60;i++){const[x1,y1]=pt(R-1.6,i*6),[x2,y2]=pt(R-4.2,i*6);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f.tc}" stroke-width="${i%5?.35:.8}"/>`}}
+ const r0=R-(f.tr==="rail"?5.4:f.tr?4.2:2.6),skip3=f.dt,shd=' filter="url(#fsh)"';
+ for(let i=0;i<12;i++){const a=i*30,q=i%3===0;if(skip3&&i===3)continue;
+  if(f.mk==="baton"||(f.mk==="369"&&!q)||(f.mk==="minimal"&&q)){const len=f.mk==="minimal"?4:q?7.5:5.5,w=f.thin?1:q?1.9:1.3;s+=`<rect x="${50-w/2}" y="${50-r0}" width="${w}" height="${len}" rx="${w/3}" fill="${f.mc}" transform="rotate(${a} 50 50)"${shd}/>`}
+  else if(f.mk==="dots"){const[x,y]=pt(r0-2,a);s+=q?`<rect x="${50-1}" y="${50-r0}" width="2" height="6" rx=".8" fill="${f.mc}" transform="rotate(${a} 50 50)"${shd}/>`:`<circle cx="${x}" cy="${y}" r="1.3" fill="${f.mc}"${shd}/>`}
+  else if(f.mk==="lume"){if(i===0){const[p1,p2,p3]=[pt(r0-7,0),pt(r0,-5),pt(r0,5)];s+=`<polygon points="${p1} ${p2} ${p3}" fill="${f.mc}" stroke="#bbb" stroke-width=".3"/>`}
+   else if(q)s+=`<rect x="${50-1.5}" y="${50-r0}" width="3" height="8" rx=".6" fill="${f.mc}" stroke="#bbb" stroke-width=".3" transform="rotate(${a} 50 50)"/>`;
+   else{const[x,y]=pt(r0-2.4,a);s+=`<circle cx="${x}" cy="${y}" r="2.3" fill="${f.mc}" stroke="#bbb" stroke-width=".3"/>`}}
+  else if(f.mk==="arabic"||f.mk==="roman"||f.mk==="hebrew"||(f.mk==="369"&&q)||(f.mk==="pilot"&&i)){const lab=f.mk==="roman"?HROMAN[i]:f.mk==="hebrew"?HHEB[i]:String(i||12),fs=f.mk==="roman"?(lab.length>2?5:6):f.mk==="hebrew"?7.2:f.mk==="369"?8.5:7,[x,y]=pt(r0-(f.mk==="369"?5.6:4.8),a);
+   s+=`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" font-family="${f.mk==="hebrew"?"var(--hf),Heebo,sans-serif":f.mk==="roman"?"Georgia,'Times New Roman',serif":"DM Sans,sans-serif"}" font-weight="${f.mk==="369"?700:600}" fill="${f.mc}">${lab}</text>`}
+  else if(f.mk==="pilot"&&!i){const[p1,p2,p3]=[pt(r0-6,0),pt(r0,-4),pt(r0,4)];s+=`<polygon points="${p1} ${p2} ${p3}" fill="${f.mc}"/><circle cx="47.6" cy="${50-r0+1}" r=".7" fill="${f.mc}"/><circle cx="52.4" cy="${50-r0+1}" r=".7" fill="${f.mc}"/>`}}
+ // 24-hour zmanim dial: day arc, zmanim dots, one hand that turns once a day
+ if(f.z24){const Z=o.Z||[],A=t=>{if(!t||isNaN(t))return null;const p=o.tp?o.tp(t):{hour:0,minute:0};return((p.hour+p.minute/60)*15+180)%360},arc=(a1,a2,r,col,w,op)=>{const[x1,y1]=pt(r,a1),[x2,y2]=pt(r,a2),lg=((a2-a1+360)%360)>180?1:0;return`<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} 1 ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round"/>`};
+  const g=k=>{const z=Z.find(x=>x.id===k);return z?A(z.t):null},sr=g("netz"),ss=g("shkia"),al=g("alos"),tz=g("tzeis")??g("fastE");
+  s+=`<circle cx="50" cy="50" r="${R-5}" fill="none" stroke="#3a3560" stroke-width="5"/>`;
+  if(al!=null&&tz!=null)s+=arc(al,tz,R-5,"#c79a52",5,.35);if(sr!=null&&ss!=null)s+=arc(sr,ss,R-5,"#f2c46b",5,.9);
+  for(let i=0;i<24;i++){const[x1,y1]=pt(R-1,i*15),[x2,y2]=pt(R-(i%6?2:3),i*15);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f.mc}" stroke-width="${i%6?.35:.8}" stroke-opacity=".8"/>`}
+  [[12,0],[18,90],[24,180],[6,270]].forEach(([n,a])=>{const[x,y]=pt(R-13,a);s+=`<text x="${x}" y="${y}" font-size="5.5" text-anchor="middle" dominant-baseline="central" font-family="DM Sans,sans-serif" font-weight="600" fill="${f.mc}" fill-opacity=".85">${n===24?0:n}</text>`});
+  for(const[k,lab]of[["alos","עלות"],["netz","הנץ"],["chatzos","חצות"],["shkia","שקיעה"],["tzeis","צאה״כ"]]){const a=g(k);if(a==null)continue;const[x,y]=pt(R-5,a),[tx,ty]=pt(R-10.5,a);s+=`<circle cx="${x}" cy="${y}" r="1" fill="#fff"/><text x="${tx}" y="${ty}" font-size="2.6" text-anchor="middle" dominant-baseline="central" font-family="var(--hf),Heebo,sans-serif" fill="${f.mc}" fill-opacity=".8">${lab}</text>`}}
+ // date window
+ if(f.dt){const[x,y]=pt(R*.64,90),w=f.dt==="h"?9.5:8,h=6.6;s+=`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx=".8" fill="#fdfcf8" stroke="${f.mc}" stroke-opacity=".6" stroke-width=".5"/><text x="${x}" y="${y+.2}" font-size="${f.dt==="h"?4.6:4.4}" text-anchor="middle" dominant-baseline="central" font-family="${f.dt==="h"?"var(--hf),Heebo,sans-serif":"DM Sans,sans-serif"}" font-weight="700" fill="#1a1a1a">${esc(f.dt==="h"?(o.hday||"א׳"):(o.gday||"28"))}</text>`}
+ if(f.lb){const[x,y]=pt(R*.5,180);s+=`<text x="${x}" y="${y}" font-size="2.8" letter-spacing=".5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" fill="${f.mc}" fill-opacity=".85">${f.lb}</text>`}
+ // subdials
+ const subd=(cx,cy,r,ticks)=>{let t=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f.subc||"rgba(0,0,0,.18)"}" stroke="${f.subt||f.mc}" stroke-opacity=".5" stroke-width=".4"/>`;for(let i=0;i<ticks;i++){const a=i*360/ticks*Math.PI/180;t+=`<line x1="${cx+(r-.6)*Math.sin(a)}" y1="${cy-(r-.6)*Math.cos(a)}" x2="${cx+(r-1.8)*Math.sin(a)}" y2="${cy-(r-1.8)*Math.cos(a)}" stroke="${f.subt||f.mc}" stroke-width=".35"/>`}return t};
+ const subH=(cx,cy,r,a,hid)=>`<g${hid?id(hid):""} data-c="${cx} ${cy}" transform="rotate(${a} ${cx} ${cy})"><rect x="${cx-.4}" y="${cy-r+1.2}" width=".8" height="${r-.2}" rx=".4" fill="${f.subt||f.sc||f.hc}"/></g><circle cx="${cx}" cy="${cy}" r=".8" fill="${f.subt||f.hc}"/>`;
+ if(f.sub==="chrono"){const r=R*.2,d=R*.46;s+=subd(50-d,50,r,12)+subH(50-d,50,r,ang.s,"bhS")+subd(50+d,50,r,6)+subH(50+d,50,r,120)+subd(50,50+d,r,12)+subH(50,50+d,r,210)}
+ if(f.sub==="moon"&&typeof moonSvg==="function"){const r=R*.24,cy=50+R*.42,k=o.moonk??.35;s+=`<circle cx="50" cy="${cy}" r="${r+.8}" fill="#060a1c" stroke="${f.mc}" stroke-width=".5"/>`+moonSvg(k,40).replace("<svg ",`<svg x="${50-r}" y="${cy-r}" width="${2*r}" height="${2*r}" `).replace(/ width="40" height="40"/,"")}
+ // digital
+ if(f.dig)s+=`<text${id("bDig")} x="50" y="52" font-size="17" text-anchor="middle" dominant-baseline="central" font-family="var(--nf),DM Sans,sans-serif" font-weight="500" fill="#fff" style="font-variant-numeric:tabular-nums">${esc(o.dtxt||"10:10")}</text><text${id("bDigS")} x="50" y="66" font-size="5" text-anchor="middle" font-family="var(--nf),DM Sans,sans-serif" fill="#fff" fill-opacity=".55" style="font-variant-numeric:tabular-nums">${esc(o.dsec||":30")}</text><text x="50" y="35" font-size="4.6" text-anchor="middle" font-family="var(--hf),Heebo,sans-serif" fill="#ffd88f">${esc(o.hday?o.hdate||"":"")}</text>`;
+ // hands
+ const HL=R*.56,ML=R*.84,SL=R*.9;
+ if(f.h==="z24")s+=`<g${id("bhH")} data-z24="1" transform="rotate(${ang.z??ang.h} 50 50)"${shd}><rect x="49.4" y="${50-R+5}" width="1.2" height="${R-5+6}" rx=".6" fill="#f2c46b"/><circle cx="50" cy="${50-R+5}" r="1.6" fill="#f2c46b"/></g><g${id("bhM")} transform="rotate(${ang.m} 50 50)"${shd}>${handSvg("baton",R*.62,1.1,f.hc)}</g>`;
+ else if(f.h!=="none"){const big=f.h==="sword"||f.h==="arrow";s+=`<g${id("bhH")} transform="rotate(${ang.h} 50 50)"${shd}>${handSvg(f.h,HL,f.thin?1.6:big?2.3:f.h==="dauphine"?1.9:2.2,f.hc)}</g><g${id("bhM")} transform="rotate(${ang.m} 50 50)"${shd}>${handSvg(f.h,ML,f.thin?1.1:big?1.6:f.h==="dauphine"?1.4:1.5,f.hc)}</g>`}
+ if(f.sc&&!f.dig)s+=`<g${id("bhS")} transform="rotate(${ang.s} 50 50)"><rect x="49.7" y="${50-SL}" width=".6" height="${SL*1.22}" rx=".3" fill="${f.sc}"/>${f.sl?`<circle cx="50" cy="${50-SL*.72}" r="1.4" fill="${f.sc}"/>`:""}<circle cx="50" cy="50" r="1.6" fill="${f.sc}"/></g>`;
+ if(!f.dig)s+=`<circle cx="50" cy="50" r=".7" fill="${f.sc||f.hc}"/>`;
+ const face=`<i class="dface" style="inset:${f.ins}%;background:${f.d}"></i>`;
+ return face+`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="fsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy=".45" stdDeviation=".45" flood-color="#000" flood-opacity=".4"/></filter></defs>${s}</svg>`}
+function faceStyle(el,f){el.style.background=metal(f.c);el.dataset.face=f.id}
 /* ---- Board display: a wall-clock view of the day (Settings › Layout › Board) ---- */
 /* ---- board finishes: wood stains and solid colours, each textured or smooth ---- */
 // [id, name, light, mid, dark, tone (d = light text, l = dark text), grain rgb, grain strength]
@@ -1720,7 +1830,9 @@ function bClockSvg(){let o="";for(let i=0;i<60;i++){const a=i*6,q=i%15===0,hr=i%
  <g id="bhM" filter="url(#bsh)"><rect x="49.25" y="13" width="1.5" height="40" rx=".75" fill="#fffaf0"/></g>
  <g id="bhS"><rect x="49.65" y="11" width=".7" height="48" rx=".35" fill="#3b2a1a"/><circle cx="50" cy="50" r="2" fill="#3b2a1a"/></g><circle cx="50" cy="50" r=".8" fill="#e8c98a"/></svg>`}
 const BTF={};function bNowParts(){const k=L.tz;if(!BTF[k])BTF[k]=new Intl.DateTimeFormat("en-US",{timeZone:k,hour:"numeric",minute:"numeric",second:"numeric",hour12:false});const p={};for(const x of BTF[k].formatToParts(new Date()))p[x.type]=+x.value;return p}
-function bTick(){if(!BRD())return;const p=bNowParts(),s=p.second,mi=p.minute+s/60,hr=(p.hour%12)+mi/60,r=(id,a)=>{const g=$(id);if(g)g.setAttribute("transform",`rotate(${a} 50 50)`)};
+function bTimeAt(t){const k=L.tz;if(!BTF[k])BTF[k]=new Intl.DateTimeFormat("en-US",{timeZone:k,hour:"numeric",minute:"numeric",second:"numeric",hour12:false});const p={};for(const x of BTF[k].formatToParts(new Date(t)))p[x.type]=+x.value;p.hour%=24;return p}
+function bTick(){if(!BRD())return;const p=bNowParts(),s=p.second,mi=p.minute+s/60,hr=(p.hour%12)+mi/60,r=(id,a)=>{const g=$(id);if(g)g.setAttribute("transform",`rotate(${g.dataset.z24?(((p.hour%24)+mi/60)*15+180)%360:a} ${g.dataset.c||"50 50"})`)};
+ {const d=$("bDig");if(d){const h=p.hour%24,hh=S.h24?String(h).padStart(2,"0"):String(h%12||12);d.textContent=hh+":"+String(p.minute).padStart(2,"0");const ds=$("bDigS");if(ds)ds.textContent=":"+String(s).padStart(2,"0")+(S.h24?"":(h<12?" AM":" PM"))}}
  r("bhH",hr*30);r("bhM",mi*6);r("bhS",s*6);
  const cd=$("bCd");if(cd&&BN){let x=Math.max(0,Math.ceil((BN.t-Date.now())/1e3));const hh=Math.floor(x/3600),mm=Math.floor(x%3600/60),ss=x%60,pd=n=>String(n).padStart(2,"0");cd.textContent=hh?`${hh}:${pd(mm)}:${pd(ss)}`:`${mm}:${pd(ss)}`;if(x===0)setTimeout(render,1200)}}
 // shrink panel rows (and the Shabbos line) just enough when a big font or size setting would make them overflow
@@ -1754,9 +1866,11 @@ function renderBoard(){const b=$("board"),on=BRD();b.hidden=!on;document.body.cl
  const pool=Z.filter(x=>!isNaN(x.t)&&!["candles","omer"].includes(x.id));
  $("bAm").innerHTML=rows(pool.filter(x=>x.sec==="am"));$("bPm").innerHTML=rows(pool.filter(x=>x.sec==="pm"));
  $("bNx").innerHTML=BN?`<b>${esc(bName(BN))}${BQUAL[BN.id]?" "+esc(BQUAL[BN.id]):""}</b><time>${fmt(BN.t,BN.r,L)}</time><small id="bCd"></small>`:"";
- const dl=$("bDial");if(!dl.firstChild)dl.innerHTML=bClockSvg();dl.setAttribute("aria-label","Clock, "+txt(now,0,L));
- const tk=bTicker(D,eve),html=tk.map(x=>`<span class="tki${x.on?" on":""}">${esc(x.s)}</span>`).join(""),bx=$("bTk"),wide=!matchMedia("(orientation:portrait)").matches,key=html+wide+innerWidth;
- if(key!==BTK){BTK=key;bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${html}</span>`;
+ const dl=$("bDial"),FC=faceOf(S.face),mk=FC.id+key(D)+key(T)+(FC.z24||FC.sub==="moon"?Math.floor(now/9e5):"")+(FC.z24?L.lat+","+L.lon:"");
+ if(dl.dataset.k!==mk){dl.dataset.k=mk;faceStyle(dl,FC);const mi=FC.sub==="moon"&&typeof moonInfo==="function"?moonInfo(now):null;
+  dl.innerHTML=faceHTML(FC,{live:1,Z:FC.z24?zmanim(T,L):null,tp:bTimeAt,hday:h?gem(h.getDate()):"",gday:String(T.d),moonk:mi?mi.k:.35,hdate:hdate(D,1)})}dl.setAttribute("aria-label","Clock, "+txt(now,0,L));
+ const tk=bTicker(D,eve),html=tk.map(x=>`<span class="tki${x.on?" on":""}">${esc(x.s)}</span>`).join(""),bx=$("bTk"),wide=!matchMedia("(orientation:portrait)").matches,tkKey=html+wide+innerWidth;
+ if(tkKey!==BTK){BTK=tkKey;bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${html}</span>`;
   bx.style.fontSize="";requestAnimationFrame(()=>{const ti=bx.firstChild;if(!ti)return;const one=ti.scrollWidth||1,n=Math.max(1,Math.ceil(bx.clientWidth/one)),seg=Array(n).fill(html).join("");
    ti.innerHTML=seg+seg;bx.style.setProperty("--dur",Math.max(12,Math.round(one*n/45))+"s");bx.classList.add("run")})}
  {const w=$("bWx");if(WX&&WXF){const i=dI(T),hi=i>=0?Math.round(WXF.d.temperature_2m_max[i]):null,lo=i>=0?Math.round(WXF.d.temperature_2m_min[i]):null,nc=nowcast();
@@ -1769,7 +1883,7 @@ setInterval(bTick,1000);
 $("bSet").onclick=()=>openS();$("bWx").onclick=()=>openW();
 if(document.fullscreenEnabled){$("bFs").hidden=false;$("bFs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
 function syncLayoutUI(){document.querySelectorAll("#lseg button").forEach(x=>x.setAttribute("aria-pressed",String((S.disp||"app")===x.dataset.disp)));
- document.querySelectorAll("#bsw button").forEach(x=>x.setAttribute("aria-pressed",String((S.bth||"sky")===x.dataset.th)));document.querySelectorAll("#bBg button").forEach(x=>x.setAttribute("aria-pressed",String((S.bbg||"tex")===x.dataset.bg)));$("bStyle").hidden=!BRD()}
+ document.querySelectorAll("#bsw button").forEach(x=>x.setAttribute("aria-pressed",String((S.bth||"sky")===x.dataset.th)));document.querySelectorAll("#bBg button").forEach(x=>x.setAttribute("aria-pressed",String((S.bbg||"tex")===x.dataset.bg)));$("bStyle").hidden=!BRD();$("faceCur").textContent=faceOf(S.face).n}
 document.querySelectorAll("#lseg button").forEach(x=>x.onclick=()=>{S.disp=x.dataset.disp;syncLayoutUI();save();render()});
 document.querySelectorAll("#bsw button").forEach(x=>x.onclick=()=>{S.bth=x.dataset.th;syncLayoutUI();save();render()});
 document.querySelectorAll("#bBg button").forEach(x=>x.onclick=()=>{S.bbg=x.dataset.bg;syncLayoutUI();save();render()});
@@ -1795,6 +1909,12 @@ $("fWt").onclick=e=>{const b=e.target.closest("[data-w]");if(b){S.fw=+b.dataset.
 $("fSize").oninput=e=>{S.fz=+e.target.value;applyFonts();$("fSizeV").textContent=S.fz+"%";BTK=""};$("fSize").onchange=()=>{save();render()};
 $("fReset").onclick=()=>{delete S.hf;delete S.nf;delete S.fw;delete S.fz;fChanged()};
 applyFonts();
+// clock face picker
+function renderFaces(){const cur=S.face||"classic";$("fcGrid").innerHTML=FACES.map(f=>`<button data-face="${f.id}" aria-pressed="${f.id===cur}"><span class="fcm" style="background:${metal(f.c)}">${faceHTML(f,{hday:"א׳",gday:"11",hdate:"א׳ טבת",dtxt:"10:10",dsec:":30",ang:{h:305,m:60,s:180,z:(10.2*15+180)%360},Z:f.z24?zmanim(todayIn(L.tz),L):null,tp:bTimeAt,moonk:.62})}</span>${esc(f.n)}</button>`).join("")}
+$("faceBtn").onclick=()=>{$("sheet").classList.remove("open");renderFaces();$("fcsheet").classList.add("open")};
+const closeFc=back=>{$("fcsheet").classList.remove("open");if(back)openS()};
+$("fcBack").onclick=()=>closeFc(1);$("fcX").onclick=()=>closeFc();$("fcDone").onclick=()=>closeFc();$("fcsheet").onclick=e=>{if(e.target.id==="fcsheet")closeFc()};
+$("fcGrid").onclick=e=>{const b=e.target.closest("[data-face]");if(!b)return;S.face=b.dataset.face;save();document.querySelectorAll("#fcGrid [data-face]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));syncLayoutUI();render()};
 // settings
 function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("sheet").classList.add("open");$("cand").focus()}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
