@@ -848,6 +848,12 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 #inst .ib button{min-height:38px;padding:0 16px;border-radius:12px;font-weight:700;font-size:14px;color:#fff8ee;background:rgba(255,255,255,.12)}
 #inst .ib .go{background:#f2c46b;color:#2a1a10}
 #inst .ix{position:absolute;top:6px;right:6px;width:36px;height:36px;font-size:22px;color:rgba(255,248,238,.6)}
+#inst .ik{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.14);font-weight:700;font-size:13px;color:#fff8ee;pointer-events:none;white-space:nowrap}
+#inst .ik svg{width:14px;height:14px;margin:0}
+#inst .ib2{display:inline;font-size:14px;color:#fff8ee}
+#instA{position:absolute;bottom:10px;z-index:1;width:30px;height:30px;color:#f2c46b;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:instB 1.1s ease-in-out infinite}
+#instA[hidden]{display:none}
+@keyframes instB{0%,100%{transform:translateY(-8px)}50%{transform:translateY(2px)}}
 </style>
 </head>
 <body data-v="vZ">
@@ -972,7 +978,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
     <button class="done" id="fDone">Done</button>
   </div>
 </div>
-<div id="inst" hidden role="dialog" aria-labelledby="instT"><img src="icon-192.png" alt=""><div style="flex:1;min-width:0"><b id="instT">Install MyZman</b><p id="instP"></p><div class="ib"><button class="go" id="instGo" hidden>Install</button><button id="instNo">Not now</button></div></div><button class="ix" id="instX" aria-label="Close">&times;</button></div>
+<div id="inst" hidden role="dialog" aria-labelledby="instT"><img src="icon-192.png" alt=""><div style="flex:1;min-width:0"><b id="instT">Install MyZman</b><p id="instP"></p><div class="ib"><button class="go" id="instGo" hidden>Install</button><button id="instNo">Not now</button></div></div><button class="ix" id="instX" aria-label="Close">&times;</button><div id="instA" hidden aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;display:block"><path d="M12 4v15M5 12l7 7 7-7"/></svg></div></div>
 <div class="sheet" id="fcsheet" role="dialog" aria-modal="true" aria-labelledby="fcTitle">
   <div class="panel">
     <button class="fback" id="fcBack">‹ Settings</button>
@@ -1943,15 +1949,15 @@ $("fcGrid").onclick=e=>{const b=e.target.closest("[data-face]");if(!b)return;S.f
 {const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ua=navigator.userAgent,
   ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
   snoozed=S.instNo&&Date.now()-S.instNo<30*864e5,box=$("inst");let ev=null,shown=false;
- const show=()=>{if(shown||standalone||snoozed||document.querySelector(".sheet.open"))return;shown=true;box.hidden=false;{const t=document.querySelector(".tabs"),r=t&&t.getBoundingClientRect();if(r&&r.height&&r.top>innerHeight/2&&!document.body.classList.contains("brd"))box.style.bottom=(innerHeight-r.top+10)+"px"}requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add("on")))};
- const hide=snooze=>{box.classList.remove("on");setTimeout(()=>box.hidden=true,450);if(snooze){S.instNo=Date.now();save()}};
+ const show=()=>{if(shown||standalone||snoozed||document.querySelector(".sheet.open"))return;shown=true;box.hidden=false;{const t=document.querySelector(".tabs"),r=t&&t.getBoundingClientRect();if(r&&r.height&&r.top>innerHeight/2&&!document.body.classList.contains("brd"))box.style.bottom=(innerHeight-r.top+10)+"px"}requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add("on")));if(box.dataset.arrow){const ar=$("instA");ar.hidden=false;if(box.dataset.arrow==="right"){ar.style.right="16px";ar.style.left=""}else{ar.style.left="calc(50% - 15px)";ar.style.right=""}}};
+ const hide=snooze=>{box.classList.remove("on");$("instA").hidden=true;setTimeout(()=>box.hidden=true,450);if(snooze){S.instNo=Date.now();save()}};
  $("instNo").onclick=()=>hide(1);$("instX").onclick=()=>hide(1);
  $("instGo").onclick=async()=>{if(!ev)return;ev.prompt();try{const r=await ev.userChoice;hide(r.outcome!=="accepted")}catch(e){hide()}ev=null};
  // Android and desktop Chrome / Edge: the browser hands us its own install prompt
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;$("instP").textContent="Get it on your home screen. It opens full screen, like an app.";$("instGo").hidden=false;setTimeout(show,5000)});
  addEventListener("appinstalled",()=>hide(1));
  // iPhone and iPad: Safari has no install button, so show the two steps
- if(ios&&!standalone){$("instP").innerHTML='Tap <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share, then <b style="display:inline;font-size:14px">Add to Home Screen</b>.';setTimeout(show,6000)}}
+ if(ios&&!standalone){const v=+((ua.match(/Version\/(\d+)/)||[])[1]||0),n26=v>=26;$("instP").innerHTML=n26?'In Safari\'s bottom bar, tap <span class="ik">•••</span> then <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share</span> then <b class="ib2">Add to Home Screen</b>.':'In Safari\'s bottom bar, tap <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share</span> then <b class="ib2">Add to Home Screen</b>.';box.dataset.arrow=n26?"right":"mid";setTimeout(show,6000)}}
 // settings
 function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("candDef").textContent=`Location default (${L.cand} min)`;$("sheet").classList.add("open");$("sTitle").setAttribute("tabindex","-1");$("sTitle").focus({preventScroll:true})}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
