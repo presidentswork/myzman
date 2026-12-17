@@ -21,7 +21,11 @@
 <meta name="twitter:title" content="MyZman · Daily Zmanim">
 <meta name="twitter:description" content="Daily zmanim for any date and place: dawn to nightfall, Shabbos and Yom Tov candle lighting, fasts, Chanukah and the Omer, with Hebrew dates and the direction to Yerushalayim.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/presidentswork/myzman/main/og.png?v=2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c48b69'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23fff1d6'/%3E%3Crect y='40' width='64' height='24' fill='%23c48b69'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -832,6 +836,18 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 .dial{background-size:cover}
 #board[data-th=paper] .bwx,#board[data-th=maple] .bwx,#board[data-th=whitewash] .bwx,#board[data-th=pecan] .bwx,#board[data-th=graywash] .bwx{background:rgba(255,255,255,.3)}
 .bnx{display:none!important}
+/* install-as-app popup */
+#inst{position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px));transform:translate(-50%,140%);width:min(420px,calc(100% - 24px));z-index:10;display:flex;gap:14px;align-items:flex-start;padding:16px 16px 14px;border-radius:22px;color:#fff8ee;background:rgba(28,24,40,.78);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .45s cubic-bezier(.2,.9,.25,1.1);font-family:"DM Sans",sans-serif}
+#inst.on{transform:translate(-50%,0)}
+#inst[hidden]{display:none}
+#inst img{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#inst b{display:block;font-size:16px;font-weight:700;margin-bottom:2px}
+#inst p{margin:0;font-size:14px;line-height:1.4;color:rgba(255,248,238,.78)}
+#inst p svg{width:16px;height:16px;vertical-align:-3px;margin:0 1px}
+#inst .ib{display:flex;gap:8px;margin-top:12px}
+#inst .ib button{min-height:38px;padding:0 16px;border-radius:12px;font-weight:700;font-size:14px;color:#fff8ee;background:rgba(255,255,255,.12)}
+#inst .ib .go{background:#f2c46b;color:#2a1a10}
+#inst .ix{position:absolute;top:6px;right:6px;width:36px;height:36px;font-size:22px;color:rgba(255,248,238,.6)}
 </style>
 </head>
 <body data-v="vZ">
@@ -956,6 +972,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
     <button class="done" id="fDone">Done</button>
   </div>
 </div>
+<div id="inst" hidden role="dialog" aria-labelledby="instT"><img src="icon-192.png" alt=""><div style="flex:1;min-width:0"><b id="instT">Install MyZman</b><p id="instP"></p><div class="ib"><button class="go" id="instGo" hidden>Install</button><button id="instNo">Not now</button></div></div><button class="ix" id="instX" aria-label="Close">&times;</button></div>
 <div class="sheet" id="fcsheet" role="dialog" aria-modal="true" aria-labelledby="fcTitle">
   <div class="panel">
     <button class="fback" id="fcBack">‹ Settings</button>
@@ -1922,6 +1939,19 @@ $("faceBtn").onclick=()=>{$("sheet").classList.remove("open");renderFaces();$("f
 const closeFc=back=>{$("fcsheet").classList.remove("open");if(back)openS()};
 $("fcBack").onclick=()=>closeFc(1);$("fcX").onclick=()=>closeFc();$("fcDone").onclick=()=>closeFc();$("fcsheet").onclick=e=>{if(e.target.id==="fcsheet")closeFc()};
 $("fcGrid").onclick=e=>{const b=e.target.closest("[data-face]");if(!b)return;S.face=b.dataset.face;save();document.querySelectorAll("#fcGrid [data-face]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));syncLayoutUI();render()};
+/* ---- suggest installing MyZman as an app ---- */
+{const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ua=navigator.userAgent,
+  ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
+  snoozed=S.instNo&&Date.now()-S.instNo<30*864e5,box=$("inst");let ev=null,shown=false;
+ const show=()=>{if(shown||standalone||snoozed||document.querySelector(".sheet.open"))return;shown=true;box.hidden=false;{const t=document.querySelector(".tabs"),r=t&&t.getBoundingClientRect();if(r&&r.height&&r.top>innerHeight/2&&!document.body.classList.contains("brd"))box.style.bottom=(innerHeight-r.top+10)+"px"}requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add("on")))};
+ const hide=snooze=>{box.classList.remove("on");setTimeout(()=>box.hidden=true,450);if(snooze){S.instNo=Date.now();save()}};
+ $("instNo").onclick=()=>hide(1);$("instX").onclick=()=>hide(1);
+ $("instGo").onclick=async()=>{if(!ev)return;ev.prompt();try{const r=await ev.userChoice;hide(r.outcome!=="accepted")}catch(e){hide()}ev=null};
+ // Android and desktop Chrome / Edge: the browser hands us its own install prompt
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;$("instP").textContent="Get it on your home screen. It opens full screen, like an app.";$("instGo").hidden=false;setTimeout(show,5000)});
+ addEventListener("appinstalled",()=>hide(1));
+ // iPhone and iPad: Safari has no install button, so show the two steps
+ if(ios&&!standalone){$("instP").innerHTML='Tap <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share, then <b style="display:inline;font-size:14px">Add to Home Screen</b>.';setTimeout(show,6000)}}
 // settings
 function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("candDef").textContent=`Location default (${L.cand} min)`;$("sheet").classList.add("open");$("sTitle").setAttribute("tabindex","-1");$("sTitle").focus({preventScroll:true})}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
