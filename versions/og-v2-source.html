@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:linear-gradient(180deg,#1e2147 0%,#4a3a6a 30%,#b8627a 56%,#f0a37a 74%,#ffd6a0 88%);font-family:"DM Sans",sans-serif}
+svg{position:absolute;inset:0}
+h1{position:absolute;left:0;right:0;top:206px;margin:0;text-align:center;color:#fff8ee;font-weight:700;font-size:132px;letter-spacing:-3px;text-shadow:0 6px 40px rgba(60,20,40,.35)}
+</style></head><body>
+<svg width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#ffe3a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+ <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5a72"/><stop offset="1" stop-color="#6e3d5c"/></linearGradient>
+ <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3a5a"/><stop offset="1" stop-color="#432645"/></linearGradient>
+ <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2140"/><stop offset="1" stop-color="#22142a"/></linearGradient>
+ <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6a0" stop-opacity="0"/><stop offset="1" stop-color="#ffd6a0" stop-opacity=".35"/></linearGradient>
+</defs>
+<g fill="#fff" id="stars"></g>
+<path d="M90 520 Q600 -40 1110 520" fill="none" stroke="#fff3df" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g id="dots"></g>
+<circle cx="990" cy="400" r="170" fill="url(#sun)"/><circle cx="990" cy="400" r="30" fill="#fff8e6"/>
+<path d="M0 470 C180 420 300 455 460 432 S760 395 920 430 S1110 440 1200 415 V630 H0Z" fill="url(#h1)" opacity=".9"/>
+<rect x="0" y="400" width="1200" height="120" fill="url(#mist)"/>
+<path d="M0 520 C160 480 330 505 520 485 S840 455 1000 488 S1150 500 1200 482 V630 H0Z" fill="url(#h2)"/>
+<path d="M0 575 C200 545 400 568 600 552 S940 530 1200 556 V630 H0Z" fill="url(#h3)"/>
+</svg>
+<h1>MyZman</h1>
+<script>
+const st=document.getElementById("stars");let s="",r=7;const R=()=>{r=(r*9301+49297)%233280;return r/233280};
+for(let i=0;i<70;i++){const x=R()*1200,y=R()*230,o=(1-y/230)*.8*R()+.1,z=R()*1.4+.4;s+=`<circle cx="${x}" cy="${y}" r="${z}" opacity="${o.toFixed(2)}"/>`}st.innerHTML=s;
+// zman dots along the arc: dawn, sunrise, shema, chatzos, mincha, plag, sunset
+const d=document.getElementById("dots");let t="";[.06,.16,.3,.5,.62,.74].forEach((u,i)=>{const x=(1-u)*(1-u)*90+2*(1-u)*u*600+u*u*1110,y=(1-u)*(1-u)*520+2*(1-u)*u*(-40)+u*u*520;t+=`<circle cx="${x}" cy="${y}" r="${i===3?7:5}" fill="#fff8e6" opacity="${i===3?1:.85}"/>`});d.innerHTML=t;
+</script>
+</body></html>
