@@ -24,6 +24,9 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<!-- Google Analytics: MyZman's own GA4 property. Put its Measurement ID in GA_ID; while it's empty nothing loads. -->
+<script>window.GA_ID="";if(window.GA_ID){const g=document.createElement("script");g.async=1;g.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",GA_ID)}</script>
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1946,16 +1949,18 @@ const closeFc=back=>{$("fcsheet").classList.remove("open");if(back)openS()};
 $("fcBack").onclick=()=>closeFc(1);$("fcX").onclick=()=>closeFc();$("fcDone").onclick=()=>closeFc();$("fcsheet").onclick=e=>{if(e.target.id==="fcsheet")closeFc()};
 $("fcGrid").onclick=e=>{const b=e.target.closest("[data-face]");if(!b)return;S.face=b.dataset.face;save();document.querySelectorAll("#fcGrid [data-face]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));syncLayoutUI();render()};
 /* ---- suggest installing MyZman as an app ---- */
+const track=(n,p)=>{try{if(window.gtag)gtag("event",n,Object.assign({app_name:"MyZman"},p||{}))}catch(e){}};
 {const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ua=navigator.userAgent,
   ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
   snoozed=S.instNo&&Date.now()-S.instNo<30*864e5,box=$("inst");let ev=null,shown=false;
- const show=()=>{if(shown||standalone||snoozed||document.querySelector(".sheet.open"))return;shown=true;box.hidden=false;{const t=document.querySelector(".tabs"),r=t&&t.getBoundingClientRect();if(r&&r.height&&r.top>innerHeight/2&&!document.body.classList.contains("brd"))box.style.bottom=(innerHeight-r.top+10)+"px"}requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add("on")));if(box.dataset.arrow){const ar=$("instA");ar.hidden=false;if(box.dataset.arrow==="right"){ar.style.right="16px";ar.style.left=""}else{ar.style.left="calc(50% - 15px)";ar.style.right=""}}};
+ const show=()=>{if(shown||standalone||snoozed||document.querySelector(".sheet.open"))return;shown=true;track("install_prompt_shown",{method:ev?"install_button":"ios_steps"});box.hidden=false;{const t=document.querySelector(".tabs"),r=t&&t.getBoundingClientRect();if(r&&r.height&&r.top>innerHeight/2&&!document.body.classList.contains("brd"))box.style.bottom=(innerHeight-r.top+10)+"px"}requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add("on")));if(box.dataset.arrow){const ar=$("instA");ar.hidden=false;if(box.dataset.arrow==="right"){ar.style.right="16px";ar.style.left=""}else{ar.style.left="calc(50% - 15px)";ar.style.right=""}}};
  const hide=snooze=>{box.classList.remove("on");$("instA").hidden=true;setTimeout(()=>box.hidden=true,450);if(snooze){S.instNo=Date.now();save()}};
- $("instNo").onclick=()=>hide(1);$("instX").onclick=()=>hide(1);
- $("instGo").onclick=async()=>{if(!ev)return;ev.prompt();try{const r=await ev.userChoice;hide(r.outcome!=="accepted")}catch(e){hide()}ev=null};
+ $("instNo").onclick=()=>{track("install_dismissed",{via:"not_now"});hide(1)};$("instX").onclick=()=>{track("install_dismissed",{via:"close"});hide(1)};
+ $("instGo").onclick=async()=>{if(!ev)return;track("install_click");ev.prompt();try{const r=await ev.userChoice;track("install_choice",{outcome:r.outcome});hide(r.outcome!=="accepted")}catch(e){hide()}ev=null};
  // Android and desktop Chrome / Edge: the browser hands us its own install prompt
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;$("instP").textContent="Get it on your home screen. It opens full screen, like an app.";$("instGo").hidden=false;setTimeout(show,5000)});
- addEventListener("appinstalled",()=>hide(1));
+ addEventListener("appinstalled",()=>{track("app_installed");hide(1)});
+ if(standalone)track("opened_as_app",{platform:ios?"ios":"other"});
  // iPhone and iPad: Safari has no install button, so show the two steps
  if(ios&&!standalone){const v=+((ua.match(/Version\/(\d+)/)||[])[1]||0),n26=v>=26;$("instP").innerHTML=n26?'In Safari\'s bottom bar, tap <span class="ik">•••</span> then <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share</span> then <b class="ib2">Add to Home Screen</b>.':'In Safari\'s bottom bar, tap <span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share</span> then <b class="ib2">Add to Home Screen</b>.';box.dataset.arrow=n26?"right":"mid";setTimeout(show,6000)}}
 // settings
