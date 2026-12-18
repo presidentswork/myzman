@@ -857,7 +857,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 #instA{position:absolute;bottom:10px;z-index:1;width:30px;height:30px;color:#f2c46b;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:instB 1.1s ease-in-out infinite}
 #instA[hidden]{display:none}
 @keyframes instB{0%,100%{transform:translateY(-8px)}50%{transform:translateY(2px)}}
-.bpd{display:none}
+.bpd,.bpw{display:none}
 @media print{
  @page{size:letter landscape;margin:12mm}
  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
@@ -877,7 +877,11 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
  .brw.nx,.brw.nx small,.brw.nx time{color:inherit!important}.brw.nx>span:first-child{font-weight:inherit!important}.brw.nx>span:first-child::before{display:none!important}
  .btk{white-space:normal!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important;font-size:calc(var(--u)*2.1)!important;line-height:1.8!important;padding:calc(var(--u)*1.4) calc(var(--u)*2.6)!important}
  .btk .tkr{display:flex!important;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.4) calc(var(--u)*3.4);animation:none!important;transform:none!important}.btk .tki{padding:0!important;white-space:nowrap}.btk .tki+.tki::before{display:none!important}
- .bft{justify-content:space-between!important;font-size:calc(var(--u)*1.4)!important;color:#6b6058!important}.bpd{display:inline!important;margin-left:auto}
+ .bpw{display:flex!important;align-items:center;margin:0 auto;gap:calc(var(--u)*.6);font:500 calc(var(--u)*1.55)/1.3 var(--nf),"DM Sans",sans-serif;letter-spacing:0;text-transform:none;color:#1c1712}
+ .bpw svg{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);fill:none;stroke:#8a5517;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .bpw b{font-weight:700}.bpw em{font-style:normal;color:#b9ada0}
+ .bft>i{flex:none}
+ .bft{justify-content:space-between!important;font-size:calc(var(--u)*1.4)!important;color:#6b6058!important}.bpd{display:inline!important}
 }
 </style>
 </head>
@@ -985,7 +989,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
   <div class="bck"><div class="bnx" id="bNx"></div><div class="dial" id="bDial" role="img"></div><button class="bwx" id="bWx" hidden aria-label="Weather"></button></div>
   <section class="bp bf bpm" id="bPm" aria-label="Afternoon zmanim"></section>
   <footer class="btk bf" id="bTk"></footer>
-  <div class="bft">MyZman <i id="bLoc"></i><i id="bPd" class="bpd"></i></div>
+  <div class="bft">MyZman <i id="bLoc"></i><span id="bPw" class="bpw"></span><i id="bPd" class="bpd"></i></div>
   <div class="bbt"><button id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button><button id="bPr" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button><button id="bFs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
  </div>
 </div>
@@ -1935,10 +1939,15 @@ async function wakeOn(){try{if(BRD()&&!bLock&&navigator.wakeLock&&!document.hidd
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&BRD()){wakeOn();render()}});
 setInterval(bTick,1000);
 {let wt;$("board").addEventListener("pointerdown",()=>{const b=$("board");b.classList.add("wake");clearTimeout(wt);wt=setTimeout(()=>b.classList.remove("wake"),4000)})}
+// weather line for the printout: now, today's forecast and tomorrow
+function bPrintWx(){const el=$("bPw");if(!el)return;if(!(WX&&WXF)){el.innerHTML="";return}const T=todayIn(L.tz),i=dI(T),d=WXF.d,r=x=>Math.round(x);let h=`${wi(WX.code,!["night","dusk"].includes(CUR))}<b>${r(WX.temp)}°</b> ${esc(WX.label)} now`;
+ if(i>=0){const pp=d.precipitation_probability_max?d.precipitation_probability_max[i]:null;h+=` <em>·</em> Today H ${r(d.temperature_2m_max[i])}° L ${r(d.temperature_2m_min[i])}°${pp?`, ${pp}% chance of rain`:""}`;
+  if(d.time.length>i+1)h+=` <em>·</em> Tomorrow ${esc(WXK(d.weather_code[i+1])[1])} ${r(d.temperature_2m_max[i+1])}°/${r(d.temperature_2m_min[i+1])}°`}
+ el.innerHTML=h}
 // print the board: same layout without the clock, on a white page
-function bPrint(){if(!BRD())return;const bx=$("bTk");bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${BTKH}</span>`;$("bPd").textContent=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});document.body.classList.add("bprint");bFit0();setTimeout(()=>print(),60)}
+function bPrint(){if(!BRD())return;const bx=$("bTk");bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${BTKH}</span>`;$("bPd").textContent=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});bPrintWx();document.body.classList.add("bprint");bFit0();setTimeout(()=>print(),60)}
 function bFit0(){const b=$("board");["--bk","--pf","--rf"].forEach(v=>b.style.setProperty(v,1))}
-addEventListener("beforeprint",()=>{if(BRD()&&!document.body.classList.contains("bprint")){const bx=$("bTk");bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${BTKH}</span>`;document.body.classList.add("bprint");bFit0()}});
+addEventListener("beforeprint",()=>{if(BRD()&&!document.body.classList.contains("bprint")){bPrintWx();const bx=$("bTk");bx.classList.remove("run");bx.innerHTML=`<span class="tkr">${BTKH}</span>`;document.body.classList.add("bprint");bFit0()}});
 addEventListener("afterprint",()=>{document.body.classList.remove("bprint");BTK="";render()});
 $("bPr").onclick=()=>{track("board_print");bPrint()};
 $("bSet").onclick=()=>openS();$("bWx").onclick=()=>openW();
