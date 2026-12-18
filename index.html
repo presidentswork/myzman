@@ -892,7 +892,7 @@ html:not(.dark) #board[data-th=sky] .bf{background:rgba(255,255,255,.2)}
 #psheet .pw svg{width:18px;height:18px;fill:none;stroke:#8a5517;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:4px}
 #psheet .pw b{font-weight:700}
 #psheet .pf{margin-top:10px;display:flex;justify-content:space-between;font:600 10px/1 "DM Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a8076;direction:ltr}
-.hshab{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:12px 0 0;font-size:15px;line-height:1.3;white-space:nowrap;color:var(--ink,#fff);opacity:.95}
+.hshab{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);font-size:15px;line-height:1.3;white-space:nowrap;color:var(--ink,#fff);opacity:.95}
 .hshab[hidden]{display:none}
 .hshab svg{width:15px;height:15px;flex:none;color:#e8962c}
 html.dark .hshab svg{color:#ffd88f}
@@ -915,10 +915,10 @@ html.dark .hshab svg{color:#ffd88f}
 <div class="sky" id="sky"><svg id="arc" role="img" aria-label="The sky right now: the sun or moon in its real position, with today's zmanim on the sun's path"></svg>
   <div class="skyIn"><i id="sentinel" style="display:block;height:1px"></i><h1 id="title">MyZman</h1>
     <section id="vZtop" class="skyHero">
+      <p class="hshab he" id="hShab" dir="rtl" hidden></p>
       <div class="hrow"><span class="lbl" id="hLbl">Next zman</span><span class="cd" id="hCd"></span></div>
       <div class="big" dir="rtl"><div class="hcol"><span class="he" id="hName"></span><div class="en" id="hEn" dir="ltr"></div></div><time id="hTime"></time></div>
       <div class="prog" aria-hidden="true"><i id="hProg"></i></div>
-      <p class="hshab he" id="hShab" dir="rtl" hidden></p>
       <p class="loc" id="locLine"></p>
     </section>
   </div>
