@@ -2029,7 +2029,7 @@ function renderHeroShab(T,now){const el=$("hShab");if(!el)return;const sp=span(T
  if(rt&&now>rt.t){el.hidden=true;return}
  const fl='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1.8 2.6 4 4.7 4 8a4 4 0 0 1-8 0c0-1.6.7-2.8 1.6-3.9.2 1.4.9 2.3 1.9 2.6C11 6.5 11.2 4 12 2z"/><rect x="10.6" y="15" width="2.8" height="7" rx="1"/></svg>',
   endL=dow(sp.e)===6&&!(info(sp.e,L).fl&F.CHAG)?"מוצ״ש":"מוצאי יו״ט",cPast=c&&now>c.t;
- let h=fl;
+ let h="";
  if(c&&!cPast)h+=`<span><b>הדלקת נרות</b><time>${fmt(c.t,c.r,L)}</time></span><i>·</i>`;
  if(e)h+=`<span><b>${endL}</b><time>${fmt(e.t,e.r,L)}</time></span>`;
  if(rt)h+=`<i>·</i><span><b>ר״ת</b><time>${fmt(rt.t,rt.r,L)}</time></span>`;
