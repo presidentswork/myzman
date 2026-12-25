@@ -914,7 +914,8 @@ html.dark .hshab svg{color:#ffd88f}
 html.dark .whead .cb.gl{background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.3),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1.5px 3px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.35)}
 html.dark .whead .cb.gl::after{opacity:.55}
 #shabTop[hidden]{display:none}
-#shabTop .shab{margin:0 0 16px}
+#shabTop .shab{margin:4px 0 18px;text-align:left}
+@media(min-width:1100px){#shabTop{max-width:min(560px,44vw)}}
 </style>
 </head>
 <body data-v="vZ">
@@ -928,6 +929,7 @@ html.dark .whead .cb.gl::after{opacity:.55}
 
 <div class="sky" id="sky"><svg id="arc" role="img" aria-label="The sky right now: the sun or moon in its real position, with today's zmanim on the sun's path"></svg>
   <div class="skyIn"><i id="sentinel" style="display:block;height:1px"></i><h1 id="title">MyZman</h1>
+    <div id="shabTop" hidden></div>
     <section id="vZtop" class="skyHero">
       <p class="hshab he" id="hShab" dir="rtl" hidden></p>
       <div class="hrow"><span class="lbl" id="hLbl">Next zman</span><span class="cd" id="hCd"></span></div>
@@ -940,7 +942,6 @@ html.dark .whead .cb.gl::after{opacity:.55}
 </div>
 <main class="wrap">
  <div id="col1">
-  <div id="shabTop" hidden></div>
   <div id="dateBox">
     <p class="daytag he" id="dayTag" dir="rtl" hidden></p>
     <div class="card date">
@@ -1233,7 +1234,7 @@ function render(){
  drawArc(Z,isT?now:null);
  const g=id=>Z.find(x=>x.id===id);
  $("axL").textContent=txt(g("netz").t,1,L)+" הנץ";$("axM").textContent=txt(g("chatzos").t,0,L)+" חצות";$("axR").textContent=txt(g("shkia").t,-1,L)+" שקיעה";
- renderShab(T);placeShab();if(typeof renderHeroShab==="function")renderHeroShab(T,Date.now());
+ renderShab(T);if(typeof renderHeroShab==="function")renderHeroShab(T,Date.now());placeShab();
  // lists — Hebrew on the right, time on the left
  const nid=isT&&N&&Z.some(x=>x.t===N.t&&x.id===N.id)?N:null;
  let nowDone=!isT,pmDone=false;const noon=g("chatzos").t;
@@ -2054,7 +2055,9 @@ function placeShab(){const el=$("shab"),top=$("shabTop"),side=$("vZside");if(!el
  if(same(sel,T)){const sp=span(T);if(sp&&diff(T,sp.s)>=-1&&diff(T,sp.e)<=0){const c=zmanim(sp.s,L).find(x=>x.id==="candles"),ze=zmanim(sp.e,L),end=(ze.find(x=>x.id==="rt")||ze.find(x=>x.end)||{}).t;
   up=!!c&&now>=c.t-6*36e5&&(!end||now<=end)}}
  if(up&&el.parentNode!==top)top.appendChild(el);if(!up&&el.parentNode!==side)side.appendChild(el);
- top.hidden=!up||document.body.dataset.v&&document.body.dataset.v!=="vZ";el.classList.toggle("stop",up)}
+ top.hidden=!up||document.body.dataset.v&&document.body.dataset.v!=="vZ";el.classList.toggle("stop",up);const hs=$("hShab");if(hs&&up)hs.hidden=true;
+ // the sky grows by the card's height, so the sun's path stays below the next zman
+ const sky=$("sky");if(sky){sky.style.height="";if(up&&!top.hidden){const h=sky.offsetHeight+top.offsetHeight+22;sky.style.height=h+"px"}}}
 // settings
 function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("candDef").textContent=`Location default (${L.cand} min)`;$("sheet").classList.add("open");$("sTitle").setAttribute("tabindex","-1");$("sTitle").focus({preventScroll:true})}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
