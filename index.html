@@ -913,6 +913,8 @@ html.dark .hshab svg{color:#ffd88f}
 .whead .cb.gl:focus{outline:none}.whead .cb.gl:focus-visible{outline:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);outline-offset:3px}
 html.dark .whead .cb.gl{background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.3),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1.5px 3px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.35)}
 html.dark .whead .cb.gl::after{opacity:.55}
+#shabTop[hidden]{display:none}
+#shabTop .shab{margin:0 0 16px}
 </style>
 </head>
 <body data-v="vZ">
@@ -938,6 +940,7 @@ html.dark .whead .cb.gl::after{opacity:.55}
 </div>
 <main class="wrap">
  <div id="col1">
+  <div id="shabTop" hidden></div>
   <div id="dateBox">
     <p class="daytag he" id="dayTag" dir="rtl" hidden></p>
     <div class="card date">
@@ -1230,7 +1233,7 @@ function render(){
  drawArc(Z,isT?now:null);
  const g=id=>Z.find(x=>x.id===id);
  $("axL").textContent=txt(g("netz").t,1,L)+" הנץ";$("axM").textContent=txt(g("chatzos").t,0,L)+" חצות";$("axR").textContent=txt(g("shkia").t,-1,L)+" שקיעה";
- renderShab(T);if(typeof renderHeroShab==="function")renderHeroShab(T,Date.now());
+ renderShab(T);placeShab();if(typeof renderHeroShab==="function")renderHeroShab(T,Date.now());
  // lists — Hebrew on the right, time on the left
  const nid=isT&&N&&Z.some(x=>x.t===N.t&&x.id===N.id)?N:null;
  let nowDone=!isT,pmDone=false;const noon=g("chatzos").t;
@@ -1761,7 +1764,7 @@ document.addEventListener("click",e=>{
 const d=e.target.closest("[data-d]");if(d){sel=fromKey(+d.dataset.d);if(d.dataset.go||d.tagName==="TR")setView("vZ");else render()}});
 const VIEWS=["vZ","vW","vU","vD"];
 function setView(v){const oi=VIEWS.indexOf(view),ni=VIEWS.indexOf(v);view=v;moveInd(ni);if(oi!==ni&&innerWidth<1100&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const m=document.querySelector("main"),k=ni>oi?"slideL":"slideR";m.classList.remove("slideL","slideR");void m.offsetWidth;m.classList.add(k)}document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
- ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";document.body.dataset.v=v;const t={vZ:"MyZman",vW:"This week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
+ ["vZ","vW","vU","vD"].forEach(k=>$(k).hidden=k!==v);$("vZtop").hidden=v!=="vZ";$("vZside").hidden=v!=="vZ";$("shabTop").hidden=v!=="vZ"||!$("shabTop").firstChild;document.body.dataset.v=v;const t={vZ:"MyZman",vW:"This week",vU:"Upcoming",vD:"Direction"}[v];$("title").textContent=t;$("barTitle").textContent=t;$("dateBox").hidden=v==="vD";upN=40;render();scrollTo({top:0})}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 $("moreBtn").onclick=()=>{upN+=40;render()};
 new IntersectionObserver(([e])=>$("bar").classList.toggle("solid",!e.isIntersecting),{rootMargin:"-70px 0px 0px 0px"}).observe($("sentinel"));
@@ -2046,6 +2049,12 @@ function renderHeroShab(T,now){const el=$("hShab");if(!el)return;const sp=span(T
  if(e)h+=`<span><b>${endL}</b><time>${fmt(e.t,e.r,L)}</time></span>`;
  if(rt)h+=`<i>·</i><span><b>ר״ת</b><time>${fmt(rt.t,rt.r,L)}</time></span>`;
  el.innerHTML=h;el.hidden=false}
+// from 6 hours before candle lighting until Shabbos (or Yom Tov) ends, today's card moves to the top of the page
+function placeShab(){const el=$("shab"),top=$("shabTop"),side=$("vZside");if(!el||!top)return;const now=Date.now(),T=todayIn(L.tz);let up=false;
+ if(same(sel,T)){const sp=span(T);if(sp&&diff(T,sp.s)>=-1&&diff(T,sp.e)<=0){const c=zmanim(sp.s,L).find(x=>x.id==="candles"),ze=zmanim(sp.e,L),end=(ze.find(x=>x.id==="rt")||ze.find(x=>x.end)||{}).t;
+  up=!!c&&now>=c.t-6*36e5&&(!end||now<=end)}}
+ if(up&&el.parentNode!==top)top.appendChild(el);if(!up&&el.parentNode!==side)side.appendChild(el);
+ top.hidden=!up||document.body.dataset.v&&document.body.dataset.v!=="vZ";el.classList.toggle("stop",up)}
 // settings
 function openS(){syncLayoutUI();$("cand").value=S.cand;$("secs").checked=S.secs;$("h24").checked=S.h24;$("candDef").textContent=`Location default (${L.cand} min)`;$("sheet").classList.add("open");$("sTitle").setAttribute("tabindex","-1");$("sTitle").focus({preventScroll:true})}
 function closeS(){$("sheet").classList.remove("open");$("setBtn").focus()}
